@@ -415,6 +415,20 @@ if(localStorage.getItem(CUP_GOTW_RESTORE_MIGRATION)!=='done'){
  cupSave();
  localStorage.setItem(CUP_GOTW_RESTORE_MIGRATION,'done');
 }
+const CUP_EXPANSION_GOTW_ORDER='isc-expansion-gotw-week-order-v2';
+if(localStorage.getItem(CUP_EXPANSION_GOTW_ORDER)!=='done'){
+ const cupExpansionOrder={
+  GRPD03:{home:'Huskies',away:'Raiders',week:8,slot:'Group GOTW'},
+  GRPD09:{home:'Chargers',away:'Raiders',week:10,slot:'Group GOTW'},
+  GRPA07:{week:9,slot:'Group GOTW'},
+  GRPC08:{week:10,slot:'Group GOTW'},
+  GRPC06:{slot:'Not Aired'}
+ };
+ let cupExpansionApplied=0;
+ for(const [id,change] of Object.entries(cupExpansionOrder)){const game=cupData.games.find(g=>g.id===id);if(game){Object.assign(game,change);cupExpansionApplied++;}}
+ cupSave();
+ if(cupExpansionApplied===Object.keys(cupExpansionOrder).length)localStorage.setItem(CUP_EXPANSION_GOTW_ORDER,'done');
+}
 if(!cupData.games.length&&!Object.values(cupData.groups||{}).some(g=>g.some(Boolean)))cupData=cupFresh();
 for(const [k,t] of [['A','Sentinels'],['C','Brahmas']]){const members=cupData.groups[k];if(!Array.isArray(members)||members.filter(Boolean).length!==4||members.length!==4||Object.values(cupData.groups).some(g=>g.includes(t)))continue;members.push(t);for(let j=0;j<4;j++){const id='GRP'+k+String(7+j).padStart(2,'0');if(!cupData.games.some(g=>g.id===id))cupData.games.push({id,stage:'group',group:k,round:4+Math.floor(j/2),away:j%2===0?t:members[j],home:j%2===0?members[j]:t,date:'',slot:'',homeScore:null,awayScore:null});}cupSave();}
 
