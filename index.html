@@ -33,7 +33,7 @@ let state=read(STORE,fresh());if(!state.brackets||typeof state.brackets!=='objec
 // Bundled official scores from the commissioner's supplied Week 1–5 results backup.
 // Local edits always take precedence; only missing game IDs are initialized.
 const TMFL_BUNDLED_OFFICIAL={"W01G01":{"a":7,"h":10,"ot":false},"W01G02":{"a":17,"h":24,"ot":false},"W01G03":{"a":9,"h":7,"ot":true},"W01G04":{"a":17,"h":10,"ot":false},"W01G05":{"a":20,"h":14,"ot":false},"W01G06":{"a":7,"h":17,"ot":false},"W01G07":{"a":21,"h":14,"ot":false},"W01G08":{"a":3,"h":56,"ot":false},"W01G09":{"a":7,"h":14,"ot":false},"W01G10":{"a":15,"h":23,"ot":false},"W01G11":{"a":17,"h":14,"ot":false},"W01G12":{"a":13,"h":19,"ot":false},"W01G13":{"a":17,"h":20,"ot":false},"W01G14":{"a":14,"h":24,"ot":false},"W01G15":{"a":26,"h":24,"ot":true},"W01G16":{"a":28,"h":21,"ot":false},"W02G01":{"a":10,"h":14,"ot":false},"W02G02":{"a":24,"h":21,"ot":false},"W02G03":{"a":30,"h":31,"ot":false},"W02G04":{"a":7,"h":14,"ot":false},"W02G05":{"a":21,"h":18,"ot":false},"W02G06":{"a":21,"h":23,"ot":false},"W02G07":{"a":21,"h":17,"ot":false},"W02G08":{"a":0,"h":23,"ot":false},"W02G09":{"a":17,"h":20,"ot":false},"W02G10":{"a":30,"h":28,"ot":true},"W02G11":{"a":21,"h":17,"ot":false},"W02G12":{"a":7,"h":28,"ot":false},"W02G13":{"a":7,"h":21,"ot":false},"W02G14":{"a":24,"h":21,"ot":false},"W02G15":{"a":7,"h":3,"ot":false},"W02G16":{"a":10,"h":14,"ot":false},"W03G01":{"a":27,"h":27,"ot":true},"W03G02":{"a":17,"h":15,"ot":false},"W03G03":{"a":7,"h":23,"ot":false},"W03G04":{"a":14,"h":13,"ot":false},"W03G05":{"a":17,"h":10,"ot":false},"W03G06":{"a":17,"h":14,"ot":false},"W03G07":{"a":20,"h":14,"ot":false},"W03G08":{"a":17,"h":21,"ot":false},"W03G09":{"a":14,"h":3,"ot":false},"W03G10":{"a":17,"h":19,"ot":false},"W03G11":{"a":31,"h":28,"ot":false},"W03G12":{"a":0,"h":7,"ot":false},"W03G13":{"a":35,"h":28,"ot":false},"W03G14":{"a":21,"h":17,"ot":false},"W03G15":{"a":17,"h":10,"ot":false},"W03G16":{"a":14,"h":35,"ot":false},"W04G01":{"a":9,"h":6,"ot":true},"W04G02":{"a":20,"h":17,"ot":true},"W04G03":{"a":0,"h":17,"ot":false},"W04G04":{"a":17,"h":14,"ot":false},"W04G05":{"a":7,"h":10,"ot":false},"W04G06":{"a":3,"h":21,"ot":false},"W04G07":{"a":14,"h":17,"ot":false},"W04G08":{"a":21,"h":3,"ot":false},"W04G09":{"a":25,"h":24,"ot":true},"W04G10":{"a":17,"h":14,"ot":false},"W04G11":{"a":6,"h":10,"ot":false},"W04G12":{"a":14,"h":3,"ot":false},"W04G13":{"a":31,"h":34,"ot":true},"W04G14":{"a":20,"h":17,"ot":false},"W04G15":{"a":0,"h":24,"ot":false},"W04G16":{"a":24,"h":14,"ot":false},"W05G01":{"a":0,"h":26,"ot":false},"W05G02":{"a":14,"h":24,"ot":false},"W05G03":{"a":19,"h":6,"ot":false},"W05G04":{"a":14,"h":17,"ot":false},"W05G05":{"a":10,"h":13,"ot":false},"W05G06":{"a":30,"h":9,"ot":false},"W05G07":{"a":10,"h":21,"ot":false},"W05G08":{"a":24,"h":26,"ot":false},"W05G09":{"a":10,"h":28,"ot":false},"W05G10":{"a":22,"h":24,"ot":false},"W05G11":{"a":19,"h":17,"ot":false},"W05G12":{"a":3,"h":35,"ot":false},"W05G13":{"a":7,"h":10,"ot":false},"W05G14":{"a":17,"h":19,"ot":true},"W05G15":{"a":10,"h":42,"ot":false}};
-let official=read(OFFICIAL,{}), tab='home';
+let official=read(OFFICIAL,{}), tab=(new URLSearchParams(location.search).get('tmflPage')||'home');
 if(!official||typeof official!=='object'||Array.isArray(official))official={};
 let tmflSeededResults=0;
 for(const [gameId,score] of Object.entries(TMFL_BUNDLED_OFFICIAL)){
@@ -947,29 +947,25 @@ const TMFL_EDITOR_NAV={
 let tmflSelectedCategory='misc';
 function tmflBuildPageButtons(){
  const host=document.getElementById('tmfl-nav-pages');if(!host)return;
- host.querySelectorAll('a[data-page]').forEach(b=>b.remove());
+ host.querySelectorAll('[data-page]').forEach(b=>b.remove());
  for(const [id,label] of TMFL_EDITOR_NAV[tmflSelectedCategory]){
-  const link=document.createElement('a');link.href='#tmfl-page='+encodeURIComponent(id);link.textContent=label;link.dataset.page=id;link.setAttribute('aria-current',id===tab?'page':'false');host.appendChild(link);
+  const link=document.createElement('a');link.href='?tmflPage='+encodeURIComponent(id);link.textContent=label;link.dataset.page=id;
+  link.setAttribute('aria-current',id===tab?'page':'false');host.appendChild(link);
  }
 }
 function tmflSyncNavigation(){
  const found=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([id])=>id===tab));
  tmflSelectedCategory=found?found[0]:'misc';
- document.querySelectorAll('#tmfl-nav-categories a[data-category]').forEach(b=>b.setAttribute('aria-current',b.dataset.category===tmflSelectedCategory?'true':'false'));
+ document.querySelectorAll('#tmfl-nav-categories [data-category]').forEach(b=>b.setAttribute('aria-current',b.dataset.category===tmflSelectedCategory?'true':'false'));
  tmflBuildPageButtons();
 }
-function tmflRouteFromHash(){
- const match=location.hash.match(/^#tmfl-page=([^&]+)/);
- if(match){const page=decodeURIComponent(match[1]);if(Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===page)))tab=page;}
- try{render();tmflSyncNavigation()}catch(error){console.error('TMFL page render failed',error);const nav=document.getElementById('tmfl-editor-nav');if(nav){let msg=document.getElementById('tmfl-nav-error');if(!msg){msg=document.createElement('p');msg.id='tmfl-nav-error';nav.appendChild(msg)}msg.textContent='Page error: '+(error.message||error)}}
-}
 document.getElementById('tmfl-nav-categories')?.querySelectorAll('button[data-category]').forEach(button=>{
- const link=document.createElement('a');link.href='#tmfl-page='+encodeURIComponent(TMFL_EDITOR_NAV[button.dataset.category][0][0]);link.textContent=button.textContent;link.dataset.category=button.dataset.category;button.replaceWith(link);
+ const category=button.dataset.category, first=TMFL_EDITOR_NAV[category][0][0];
+ const link=document.createElement('a');link.href='?tmflPage='+encodeURIComponent(first);link.textContent=button.textContent;link.dataset.category=category;button.replaceWith(link);
 });
-window.addEventListener('hashchange',tmflRouteFromHash);
 const tmflOriginalRender=render;
 render=function(){tmflOriginalRender();tmflSyncNavigation()};
-tmflRouteFromHash();</script>
+tmflSyncNavigation();render();</script>
 
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
