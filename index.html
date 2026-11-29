@@ -390,6 +390,23 @@ const cupFresh=()=>({"version":1,"startWeek":8,"pots":[[],[],[],[]],"groups":{"A
 let cupData=read(CUP_STORE,cupFresh());
 if(!cupData||!Array.isArray(cupData.games))cupData=cupFresh();
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
+const CUP_GOTW_MIGRATION='isc-gotw-airing-cuts-expansion-v1';
+if(localStorage.getItem(CUP_GOTW_MIGRATION)!=='done'){
+ const cupGOTWChanges={
+  GRPA01:{slot:'Not Aired'},GRPA07:{week:8,slot:'Group GOTW'},
+  GRPE01:{slot:'Not Aired'},GRPF02:{slot:'Not Aired'},GRPD02:{slot:'Not Aired'},GRPH02:{slot:'Not Aired'},
+  GRPB02:{slot:'Group GOTW'},GRPC02:{slot:'Group GOTW'},GRPG02:{slot:'Group GOTW'},
+  GRPC04:{slot:'Not Aired'},GRPC08:{week:9,slot:'Group GOTW'},
+  GRPD06:{slot:'Not Aired'},GRPE03:{slot:'Not Aired'},GRPG03:{slot:'Not Aired'},GRPH04:{slot:'Not Aired'},
+  GRPA03:{slot:'Group GOTW'},GRPB06:{slot:'Group GOTW'},GRPF03:{slot:'Group GOTW'},
+  GRPE06:{slot:'Not Aired'},GRPF06:{slot:'Not Aired'},GRPG05:{slot:'Not Aired'},GRPH05:{slot:'Not Aired'},
+  GRPA06:{slot:'Group GOTW'},GRPC06:{slot:'Group GOTW'},GRPB09:{slot:'Group GOTW'},GRPD09:{slot:'Group GOTW'}
+ };
+ let cupGOTWApplied=0;
+ for(const [id,change] of Object.entries(cupGOTWChanges)){const game=cupData.games.find(g=>g.id===id);if(game){Object.assign(game,change);cupGOTWApplied++;}}
+ cupSave();
+ if(cupGOTWApplied===Object.keys(cupGOTWChanges).length)localStorage.setItem(CUP_GOTW_MIGRATION,'done');
+}
 if(!cupData.games.length&&!Object.values(cupData.groups||{}).some(g=>g.some(Boolean)))cupData=cupFresh();
 for(const [k,t] of [['A','Sentinels'],['C','Brahmas']]){const members=cupData.groups[k];if(!Array.isArray(members)||members.filter(Boolean).length!==4||members.length!==4||Object.values(cupData.groups).some(g=>g.includes(t)))continue;members.push(t);for(let j=0;j<4;j++){const id='GRP'+k+String(7+j).padStart(2,'0');if(!cupData.games.some(g=>g.id===id))cupData.games.push({id,stage:'group',group:k,round:4+Math.floor(j/2),away:j%2===0?t:members[j],home:j%2===0?members[j]:t,date:'',slot:'',homeScore:null,awayScore:null});}cupSave();}
 
