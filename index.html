@@ -947,10 +947,10 @@ const TMFL_EDITOR_NAV={
 let tmflSelectedCategory='misc';
 function tmflBuildPageButtons(){
  const host=document.getElementById('tmfl-nav-pages');if(!host)return;
- host.querySelectorAll('[data-page]').forEach(b=>b.remove());
+ host.querySelectorAll('button[data-page]').forEach(b=>b.remove());
  for(const [id,label] of TMFL_EDITOR_NAV[tmflSelectedCategory]){
   const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.page=id;
-  button.addEventListener('click',()=>window.tmflNavigatePage(id));host.appendChild(button);
+  host.appendChild(button);
  }
 }
 function tmflSyncNavigation(){
@@ -959,22 +959,32 @@ function tmflSyncNavigation(){
  document.querySelectorAll('#tmfl-nav-categories [data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===tmflSelectedCategory)));
  document.querySelectorAll('#tmfl-nav-pages [data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===tab)));
 }
-window.tmflNavigatePage=function(id){
- if(!TMFL_EDITOR_NAV[tmflSelectedCategory].some(([page])=>page===id)&&!Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([page])=>page===id)))return;
+const tmflBaseRender=render;
+render=function(){tmflBaseRender();tmflSyncNavigation()};
+function tmflSelectPage(id){
+ if(!Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([page])=>page===id)))return;
  tab=id;
  try{const u=new URL(location.href);u.searchParams.set('tmflPage',id);history.replaceState({tmflPage:id},'',u.pathname+u.search+u.hash)}catch(e){}
- render();
-};
+ tmflBaseRender();tmflSyncNavigation();
+}
+window.tmflNavigatePage=tmflSelectPage;
 window.tmflNavigateCategory=function(category){
  if(!TMFL_EDITOR_NAV[category])return;
- tmflSelectedCategory=category;
- tmflBuildPageButtons();
- window.tmflNavigatePage(TMFL_EDITOR_NAV[category][0][0]);
+ tmflSelectedCategory=category;tmflBuildPageButtons();tmflSelectPage(TMFL_EDITOR_NAV[category][0][0]);
 };
-const tmflOriginalRender=render;
-render=function(){tmflOriginalRender();tmflSyncNavigation()};
-tmflBuildPageButtons();tmflSyncNavigation();render();
-window.addEventListener('popstate',()=>{const requested=new URLSearchParams(location.search).get('tmflPage');if(requested&&Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===requested)))tab=requested;render()});</script>
+const tmflNav=document.getElementById('tmfl-editor-nav');
+if(tmflNav){
+ tmflNav.querySelectorAll('[onclick]').forEach(el=>el.removeAttribute('onclick'));
+ tmflNav.addEventListener('click',function(event){
+  const control=event.target.closest('button[data-category],button[data-page]');
+  if(!control||!tmflNav.contains(control))return;
+  event.preventDefault();event.stopPropagation();
+  if(control.dataset.category)window.tmflNavigateCategory(control.dataset.category);
+  else if(control.dataset.page)tmflSelectPage(control.dataset.page);
+ },true);
+}
+tmflBuildPageButtons();tmflSyncNavigation();tmflBaseRender();
+window.addEventListener('popstate',()=>{const requested=new URLSearchParams(location.search).get('tmflPage');if(requested&&Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===requested)))tab=requested;tmflBaseRender();tmflSyncNavigation()});</script>
 
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
