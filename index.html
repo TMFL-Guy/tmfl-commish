@@ -938,19 +938,27 @@ const PUBLISHED_PLAYOFF_RESULTS={};
 if(!localStorage.getItem(HISTORY_STORE)&&PUBLISHED_HISTORY.length){historyEntries=PUBLISHED_HISTORY.slice();saveHistory()}
 if(!localStorage.getItem(GOTW_HISTORY_STORE)&&PUBLISHED_GOTW_HISTORY.length){pastGotwEntries=PUBLISHED_GOTW_HISTORY.slice();savePastGotw()}
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
+</script>
+<script>
+(()=>{
 const TMFL_EDITOR_NAV={
  teams:[['draft-central','Draft'],['expansion-draft-editor','Expansion Draft'],['roster-editor','Roster'],['team-profile-editor','Team Profiles'],['ir-suspensions-editor','IR / Suspensions']],
  league:[['in-season-cup','In-Season Cup'],['news-editor','News'],['hof-editor','HOF'],['history-editor','History'],['awards-editor','Weekly Awards'],['playoff-manager','Playoff Management'],['schedule','Schedule'],['admin','Results'],['tmsn-editor','TMSN']],
  fans:[['fan-features','Fan Portal Features'],['poll-editor','Fan Poll Manager']],
  misc:[['home','Home'],['games','Game Predictor'],['standings','Standings'],['accuracy','My Accuracy'],['recaps','Weekly Recaps'],['history','League History'],['rules','Rules & Guide'],['final-standings','Final Standings Predictor'],['picture','Playoff Picture'],['playoffs','Playoff Predictor'],['playoff-results','Playoff Schedule & Results'],['brackets','My Predictions'],['notification-editor','Notification Manager'],['news-plus-editor','News Publishing'],['engagement-editor','Fan Engagement Dashboard'],['publishing-center','Publishing Center']]
 };
-const tmflCategory=document.getElementById('tmfl-editor-category'),tmflPage=document.getElementById('tmfl-editor-page');
-function tmflFillPages(){tmflPage.replaceChildren();for(const [id,label] of TMFL_EDITOR_NAV[tmflCategory.value]){const option=document.createElement('option');option.value=id;option.textContent=label;tmflPage.appendChild(option)}}
-function tmflSyncNavigation(){let match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([id])=>id===tab));if(!match)match=['misc',TMFL_EDITOR_NAV.misc];if(tmflCategory.value!==match[0]||!tmflPage.options.length){tmflCategory.value=match[0];tmflFillPages()}tmflPage.value=tab}
-tmflCategory.onchange=()=>{tmflFillPages();tab=tmflPage.value;render()};
-tmflPage.onchange=()=>{tab=tmflPage.value;render()};
-const tmflOriginalRender=render;render=function(){tmflOriginalRender();tmflSyncNavigation()};
-tmflSyncNavigation();render();
+const category=document.getElementById('tmfl-editor-category');
+const page=document.getElementById('tmfl-editor-page');
+function fillPages(){page.replaceChildren();for(const [id,label] of TMFL_EDITOR_NAV[category.value]){const option=document.createElement('option');option.value=id;option.textContent=label;page.appendChild(option)}}
+function sync(){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([id])=>id===tab));const chosen=match||['misc',TMFL_EDITOR_NAV.misc];if(category.value!==chosen[0]||!page.options.length){category.value=chosen[0];fillPages()}page.value=tab}
+category.addEventListener('change',()=>{fillPages();tab=page.value;render();});
+page.addEventListener('change',()=>{tab=page.value;render();});
+const baseRender=render;
+render=function(){baseRender();sync()};
+sync();
+render();
+})();
+
 </script>
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
