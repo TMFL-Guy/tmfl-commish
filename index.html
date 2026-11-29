@@ -940,9 +940,13 @@ const TMFL_EDITOR_NAV={
 let tmflSelectedCategory='misc';
 function tmflBuildPageButtons(){
  const host=document.getElementById('tmfl-nav-pages');
+ if(!host)return;
  host.querySelectorAll('button[data-page]').forEach(b=>b.remove());
  for(const [id,label] of TMFL_EDITOR_NAV[tmflSelectedCategory]){
-  const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.page=id;button.setAttribute('aria-pressed',String(id===tab));button.onclick=()=>tmflNavigatePage(id);host.appendChild(button);
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.dataset.page=id;
+  button.setAttribute('aria-pressed',String(id===tab));
+  host.appendChild(button);
  }
 }
 function tmflSyncNavigation(){
@@ -951,18 +955,38 @@ function tmflSyncNavigation(){
  document.querySelectorAll('#tmfl-nav-categories button[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===tmflSelectedCategory)));
  tmflBuildPageButtons();
 }
-window.tmflNavigateCategory=function(category){
- if(!TMFL_EDITOR_NAV[category])return;
- tmflSelectedCategory=category;tab=TMFL_EDITOR_NAV[category][0][0];render();
-};
-window.tmflNavigatePage=function(page){
+function tmflGoTo(page){
  if(!Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===page)))return;
- tab=page;render();
-};
+ tab=page;
+ try{render();tmflSyncNavigation()}
+ catch(error){
+  const nav=document.getElementById('tmfl-editor-nav');
+  let note=document.getElementById('tmfl-nav-error');
+  if(!note&&nav){note=document.createElement('p');note.id='tmfl-nav-error';note.setAttribute('role','alert');nav.appendChild(note)}
+  if(note)note.textContent='Navigation could not open this page: '+(error&&error.message?error.message:String(error));
+  console.error('TMFL navigation error',error);
+ }
+}
+function tmflGoToCategory(category){
+ const pages=TMFL_EDITOR_NAV[category];
+ if(!pages)return;
+ tmflSelectedCategory=category;
+ document.querySelectorAll('#tmfl-nav-categories button[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));
+ tmflBuildPageButtons();
+ tmflGoTo(pages[0][0]);
+}
+document.getElementById('tmfl-nav-categories')?.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-category]');
+ if(button){event.preventDefault();event.stopImmediatePropagation();tmflGoToCategory(button.dataset.category)}
+},true);
+document.getElementById('tmfl-nav-pages')?.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-page]');
+ if(button){event.preventDefault();event.stopImmediatePropagation();tmflGoTo(button.dataset.page)}
+},true);
 const tmflOriginalRender=render;
 render=function(){tmflOriginalRender();tmflSyncNavigation()};
-tmflSyncNavigation();render();
-</script>
+tmflSyncNavigation();
+render();</script>
 
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
