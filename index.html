@@ -422,7 +422,7 @@ if(localStorage.getItem(CUP_EXPANSION_GOTW_ORDER)!=='done'){
   GRPD09:{home:'Chargers',away:'Raiders',week:10,slot:'Group GOTW'},
   GRPA07:{week:9,slot:'Group GOTW'},
   GRPC08:{week:10,slot:'Group GOTW'},
-  GRPC06:{slot:'Not Aired'}
+  GRPC06:{slot:'Group GOTW'}
  };
  let cupExpansionApplied=0;
  for(const [id,change] of Object.entries(cupExpansionOrder)){const game=cupData.games.find(g=>g.id===id);if(game){Object.assign(game,change);cupExpansionApplied++;}}
