@@ -979,13 +979,13 @@ const TMFL_EDITOR_NAV={
 };
 let activeCategory='league';
 function categoryFor(id){return Object.keys(TMFL_EDITOR_NAV).find(k=>TMFL_EDITOR_NAV[k].some(([page])=>page===id))||activeCategory}
-function paint(id){
- activeCategory=categoryFor(id);
+function paint(id,requestedCategory){
+ activeCategory=requestedCategory||categoryFor(id);
  nav.innerHTML='<div class="tmfl-nav-row" aria-label="Commissioner categories">'+Object.entries({teams:'Teams',league:'League',fans:'Fans',misc:'Misc'}).map(([k,v])=>'<button type="button" data-nav-category="'+k+'" aria-pressed="'+(k===activeCategory)+'">'+v+'</button>').join('')+'</div><div class="tmfl-nav-row" aria-label="Commissioner pages">'+TMFL_EDITOR_NAV[activeCategory].map(([key,label])=>'<button type="button" data-nav-page="'+key+'" aria-pressed="'+(key===id)+'">'+label+'</button>').join('')+'</div>';
- nav.querySelectorAll('button[data-nav-category]').forEach(button=>{button.onclick=function(){activeCategory=this.dataset.navCategory;paint(tab);};});
+ nav.querySelectorAll('button[data-nav-category]').forEach(button=>{button.onclick=function(){activeCategory=this.dataset.navCategory;paint(tab,activeCategory);};});
  nav.querySelectorAll('button[data-nav-page]').forEach(button=>{button.onclick=function(){window.tmflNavigateEditor(this.dataset.navPage);};});
 }
-window.tmflShowCategory=function(category){if(!TMFL_EDITOR_NAV[category])return;activeCategory=category;paint(tab);};
+window.tmflShowCategory=function(category){if(!TMFL_EDITOR_NAV[category])return;activeCategory=category;paint(tab,category);};
 window.tmflSyncEditorNav=paint;
 paint(typeof tab==='string'?tab:'admin');
 })();
