@@ -975,16 +975,11 @@ const TMFL_EDITOR_NAV={
 const category=document.getElementById('tmfl-editor-category');
 const page=document.getElementById('tmfl-editor-page');
 function fillPages(selected){page.replaceChildren();for(const [id,label] of TMFL_EDITOR_NAV[category.value]){const option=document.createElement('option');option.value=id;option.textContent=label;page.appendChild(option)}if(selected&&TMFL_EDITOR_NAV[category.value].some(([id])=>id===selected))page.value=selected;else if(page.options.length)page.selectedIndex=0}
-function sync(){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([id])=>id===tab));const chosen=match||['misc',TMFL_EDITOR_NAV.misc];category.value=chosen[0];fillPages(tab)}
-function navigate(id){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([key])=>key===id));if(!match)return;tab=id;category.value=match[0];fillPages(id);render();page.value=id}
-category.addEventListener('change',()=>{fillPages();navigate(page.value);});
+function navigate(id){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([key])=>key===id));if(!match)return;category.value=match[0];page.value=id;const url=new URL(location.href);url.searchParams.set('tmflPage',id);location.assign(url.href)}
+function sync(){const selected=new URLSearchParams(location.search).get('tmflPage')||'home';const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([id])=>id===selected));const chosen=match||['misc',TMFL_EDITOR_NAV.misc];category.value=chosen[0];fillPages(match?selected:'home')}
+category.addEventListener('change',()=>{fillPages();navigate(page.value)});
 page.addEventListener('change',()=>navigate(page.value));
-page.addEventListener('input',()=>navigate(page.value));
-const baseRender=render;
-render=function(){baseRender();sync()};
-category.addEventListener('input',()=>{fillPages();navigate(page.value)});
 sync();
-render();
 })();
 
 </script>
