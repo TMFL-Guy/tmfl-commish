@@ -988,27 +988,27 @@ if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).
 render();
 // Bind the page selector from the main application script, so screen navigation
 // does not depend on the auxiliary dropdown script successfully initializing.
-document.getElementById('tmfl-editor-page').onchange=function(){
+const tmflPagePicker=document.getElementById('tmfl-editor-page');
+if(tmflPagePicker)tmflPagePicker.onchange=function(){
  const next=this.value;
  if(!next)return;
- tab=next;
- render();
+ window.tmflNavigateEditor(next);
 };
 </script>
 <script>
 const tmflEditorNav=document.getElementById('tmfl-editor-nav');
-if(tmflEditorNav){
- // One delegated handler survives menu DOM changes and catches every screen button.
- tmflEditorNav.addEventListener('click',function(event){
-  const button=event.target.closest('button[data-tab]');
-  if(!button||!tmflEditorNav.contains(button))return;
-  event.preventDefault();
-  const next=button.dataset.tab;
-  if(!next)return;
-  document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(group=>group.open=false);
-  window.tmflNavigateEditor(next);
- },true);
-}
+// Listen at document capture, not on the menu itself. This still catches the
+// navigation action if menu styling/markup is changed or the nav is replaced.
+document.addEventListener('click',function(event){
+ const button=event.target&&event.target.closest?event.target.closest('#tmfl-editor-nav button[data-tab]'):null;
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ const next=button.getAttribute('data-tab');
+ if(!next)return;
+ if(tmflEditorNav)tmflEditorNav.querySelectorAll('.nav-group').forEach(group=>group.open=false);
+ window.tmflNavigateEditor(next);
+},true);
 const tmflNavGroups=[...document.querySelectorAll('#tmfl-editor-nav details.nav-group')];
 function tmflCloseNavGroups(except=null){tmflNavGroups.forEach(group=>{if(group!==except)group.open=false})}
 // Opening one category closes any other open category.
