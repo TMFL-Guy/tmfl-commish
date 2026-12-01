@@ -982,7 +982,7 @@ const TMFL_EDITOR_PAGES={
  const categoryFor=id=>Object.keys(TMFL_EDITOR_PAGES).find(key=>TMFL_EDITOR_PAGES[key].some(([pageId])=>pageId===id))||'misc';
  const fill=(cat,selected)=>{category.value=cat;page.replaceChildren();for(const [id,label] of TMFL_EDITOR_PAGES[cat]){const o=document.createElement('option');o.value=id;o.textContent=label;page.appendChild(o)}page.value=TMFL_EDITOR_PAGES[cat].some(([id])=>id===selected)?selected:TMFL_EDITOR_PAGES[cat][0][0]};
  window.tmflSyncEditorNav=id=>fill(categoryFor(id),id);
- category.addEventListener('change',()=>{fill(category.value,TMFL_EDITOR_PAGES[category.value][0][0]);page.focus()});
+ category.addEventListener('change',()=>{const first=TMFL_EDITOR_PAGES[category.value][0][0];fill(category.value,first);window.tmflNavigateEditor(first);page.focus()});
  page.addEventListener('change',()=>window.tmflNavigateEditor(page.value));
  // Start directly in Results so the Week 9 game can be entered; dropdown and content match.
  fill('league','admin');
