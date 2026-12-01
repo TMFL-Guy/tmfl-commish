@@ -981,7 +981,7 @@ const page=document.getElementById('tmfl-editor-page');
 function fillPages(selected){page.replaceChildren();for(const [id,label] of TMFL_EDITOR_NAV[category.value]){const option=document.createElement('option');option.value=id;option.textContent=label;page.appendChild(option)}if(selected&&TMFL_EDITOR_NAV[category.value].some(([id])=>id===selected))page.value=selected;else if(page.options.length)page.selectedIndex=0}
 function navigate(id){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([key])=>key===id));if(!match)return;category.value=match[0];page.value=id;window.tmflNavigateEditor(id)}
 function sync(){category.value='league';fillPages('admin');}
-category.addEventListener('change',()=>{fillPages()});
+category.addEventListener('change',()=>{fillPages();if(page.value)navigate(page.value)});
 page.addEventListener('change',()=>navigate(page.value));
 sync();
 })();
