@@ -971,6 +971,14 @@ if(!localStorage.getItem(GOTW_HISTORY_STORE)&&PUBLISHED_GOTW_HISTORY.length){pas
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
 render();
+// Bind the page selector from the main application script, so screen navigation
+// does not depend on the auxiliary dropdown script successfully initializing.
+document.getElementById('tmfl-editor-page').onchange=function(){
+ const next=this.value;
+ if(!next)return;
+ tab=next;
+ render();
+};
 </script>
 <script>
 (()=>{
