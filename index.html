@@ -996,15 +996,17 @@ if(tmflPagePicker)tmflPagePicker.onchange=function(){
 };
 </script>
 <script>
-// Navigation binding copied from the working Fan Portal pattern:
- // bind each tab button directly, set the selected tab, close the category, and render.
- document.querySelectorAll('#tmfl-editor-nav button[data-tab]').forEach(button=>{
-  button.onclick=function(){
-   tab=button.dataset.tab;
+// Use the Commissioner's single navigation entry point for every menu button.
+ const tmflEditorNav=document.getElementById('tmfl-editor-nav');
+ if(tmflEditorNav){
+  tmflEditorNav.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-tab]');
+   if(!button||!tmflEditorNav.contains(button))return;
+   event.preventDefault();
    document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(group=>group.open=false);
-   render();
-  };
- });
+   window.tmflNavigateEditor(button.dataset.tab);
+  });
+ }
  const tmflNavGroups=[...document.querySelectorAll('#tmfl-editor-nav details.nav-group')];
 function tmflCloseNavGroups(except=null){tmflNavGroups.forEach(group=>{if(group!==except)group.open=false})}
 // Opening one category closes any other open category.
