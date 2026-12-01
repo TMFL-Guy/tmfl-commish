@@ -996,13 +996,22 @@ if(tmflPagePicker)tmflPagePicker.onchange=function(){
 };
 </script>
 <script>
-// Use the Commissioner's single navigation entry point for every menu button.
+// Temporary, on-page navigation check: tells us whether a menu click reaches this handler.
+ const tmflNavDiagnostic=document.createElement('div');
+ tmflNavDiagnostic.id='tmfl-nav-diagnostic';
+ tmflNavDiagnostic.setAttribute('role','status');
+ tmflNavDiagnostic.style.cssText='display:block;margin:6px 0;padding:7px 10px;border:1px dashed #888;border-radius:6px;font-size:12px;color:inherit;background:rgba(128,128,128,.08)';
+ tmflNavDiagnostic.textContent='Navigation check ready — click a menu item to test.';
+ const tmflEditorNav=document.getElementById('tmfl-editor-nav');
+ if(tmflEditorNav)tmflEditorNav.insertAdjacentElement('afterend',tmflNavDiagnostic);
+
  const tmflEditorNav=document.getElementById('tmfl-editor-nav');
  if(tmflEditorNav){
   tmflEditorNav.addEventListener('click',event=>{
    const button=event.target.closest('button[data-tab]');
    if(!button||!tmflEditorNav.contains(button))return;
    event.preventDefault();
+   tmflNavDiagnostic.textContent='Click received: '+button.textContent.trim()+' (tab: '+button.dataset.tab+').';
    document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(group=>group.open=false);
    window.tmflNavigateEditor(button.dataset.tab);
   });
