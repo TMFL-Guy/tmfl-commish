@@ -996,7 +996,19 @@ document.getElementById('tmfl-editor-page').onchange=function(){
 };
 </script>
 <script>
-document.querySelectorAll('#tmfl-editor-nav button[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(g=>g.open=false);render()});
+const tmflEditorNav=document.getElementById('tmfl-editor-nav');
+if(tmflEditorNav){
+ // One delegated handler survives menu DOM changes and catches every screen button.
+ tmflEditorNav.addEventListener('click',function(event){
+  const button=event.target.closest('button[data-tab]');
+  if(!button||!tmflEditorNav.contains(button))return;
+  event.preventDefault();
+  const next=button.dataset.tab;
+  if(!next)return;
+  document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(group=>group.open=false);
+  window.tmflNavigateEditor(next);
+ },true);
+}
 const tmflNavGroups=[...document.querySelectorAll('#tmfl-editor-nav details.nav-group')];
 function tmflCloseNavGroups(except=null){tmflNavGroups.forEach(group=>{if(group!==except)group.open=false})}
 // Opening one category closes any other open category.
