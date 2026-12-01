@@ -970,7 +970,8 @@ render();
 <script>
 (()=>{
 'use strict';
-const nav=document.getElementById('tmfl-editor-nav');
+const categorySelect=document.getElementById('tmfl-editor-category');
+const pageSelect=document.getElementById('tmfl-editor-page');
 const TMFL_EDITOR_NAV={
  teams:[['draft-central','Draft'],['expansion-draft-editor','Expansion Draft'],['roster-editor','Roster'],['team-profile-editor','Team Profiles'],['ir-suspensions-editor','IR / Suspensions']],
  league:[['in-season-cup','In-Season Cup'],['expansion-league-editor','Expansion League'],['news-editor','News'],['hof-editor','HOF'],['history-editor','History'],['awards-editor','Weekly Awards'],['playoff-manager','Playoff Management'],['schedule','Schedule'],['admin','Results'],['tmsn-editor','TMSN']],
@@ -978,18 +979,38 @@ const TMFL_EDITOR_NAV={
  misc:[['home','Home'],['games','Game Predictor'],['standings','Standings'],['accuracy','My Accuracy'],['recaps','Weekly Recaps'],['history','League History'],['rules','Rules & Guide'],['final-standings','Final Standings Predictor'],['picture','Playoff Picture'],['playoffs','Playoff Predictor'],['playoff-results','Playoff Schedule & Results'],['brackets','My Predictions'],['notification-editor','Notification Manager'],['news-plus-editor','News Publishing'],['engagement-editor','Fan Engagement Dashboard'],['publishing-center','Publishing Center']]
 };
 let activeCategory='league';
-function categoryFor(id){return Object.keys(TMFL_EDITOR_NAV).find(k=>TMFL_EDITOR_NAV[k].some(([page])=>page===id))||activeCategory}
-function paint(id,requestedCategory){
- activeCategory=requestedCategory||categoryFor(id);
- nav.innerHTML='<div class="tmfl-nav-row" aria-label="Commissioner categories">'+Object.entries({teams:'Teams',league:'League',fans:'Fans',misc:'Misc'}).map(([k,v])=>'<button type="button" data-nav-category="'+k+'" aria-pressed="'+(k===activeCategory)+'">'+v+'</button>').join('')+'</div><div class="tmfl-nav-row" aria-label="Commissioner pages">'+TMFL_EDITOR_NAV[activeCategory].map(([key,label])=>'<button type="button" data-nav-page="'+key+'" aria-pressed="'+(key===id)+'">'+label+'</button>').join('')+'</div>';
- nav.querySelectorAll('button[data-nav-category]').forEach(button=>{button.onclick=function(){activeCategory=this.dataset.navCategory;paint(tab,activeCategory);};});
- nav.querySelectorAll('button[data-nav-page]').forEach(button=>{button.onclick=function(){window.tmflNavigateEditor(this.dataset.navPage);};});
+function categoryFor(id){
+ return Object.keys(TMFL_EDITOR_NAV).find(category=>TMFL_EDITOR_NAV[category].some(([page])=>page===id))||activeCategory;
 }
-window.tmflShowCategory=function(category){if(!TMFL_EDITOR_NAV[category])return;activeCategory=category;paint(tab,category);};
-window.tmflSyncEditorNav=paint;
-paint(typeof tab==='string'?tab:'admin');
+function populatePages(category,currentPage){
+ const pages=TMFL_EDITOR_NAV[category]||[];
+ pageSelect.replaceChildren();
+ pages.forEach(([id,label])=>{
+  const option=document.createElement('option');
+  option.value=id;option.textContent=label;pageSelect.appendChild(option);
+ });
+ if(pages.some(([id])=>id===currentPage))pageSelect.value=currentPage;
+ else if(pages.length)pageSelect.value=pages[0][0];
+}
+function syncNavigation(currentPage){
+ activeCategory=categoryFor(currentPage);
+ categorySelect.value=activeCategory;
+ populatePages(activeCategory,currentPage);
+}
+window.tmflSelectCategory=function(category){
+ if(!TMFL_EDITOR_NAV[category])return;
+ activeCategory=category;
+ populatePages(category,TMFL_EDITOR_NAV[category][0]?.[0]);
+};
+window.tmflSelectPage=function(page){
+ if(!Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===page)))return;
+ window.tmflNavigateEditor(page);
+};
+window.tmflShowCategory=window.tmflSelectCategory;
+window.tmflSyncEditorNav=syncNavigation;
+syncNavigation(typeof tab==='string'?tab:'admin');
 })();
-</script>
+</script>>
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
 #tmfl-gh-dialog{position:fixed;inset:0;background:#000c;z-index:10000;display:none;place-items:center;padding:18px}
