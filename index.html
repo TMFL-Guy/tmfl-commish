@@ -544,7 +544,7 @@ function cupEditorView(){
  }).join('');
  return '<div class="panel"><h2>TMFL In-Season Cup Editor</h2><p>Manual group assignments and game matchups · 8 groups · adjustable group games · 31 knockout games.</p><p><strong>Fan Portal schedule status:</strong> '+(cupIsComplete()?'Ready to publish':'Incomplete — assign every unique matchup in each group')+'</p><p>Each group has individually editable games. Home and away dropdowns show only that group\'s assigned teams.</p><button onclick="cupExport()">Download Cup JSON</button><p class="muted">Publish via Publish to GitHub → League → In-Season Cup.</p></div>'+groups+tmflCupBracketHTML(cupData,true);
 }
-window.tmflNavigateEditor=function(id){if(!id)return;tab=id;render();if(window.tmflSyncEditorNav)window.tmflSyncEditorNav(id)};
+window.tmflNavigateEditor=function(id){tab=id;render()};
 function render(){try{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.getElementById('app').innerHTML=({'in-season-cup':cupEditorView,home:homeView,games:gamesView,standings:standingsView,accuracy:accuracyView,recaps:recapsView,history:historyView,rules:rulesView,"tmsn-editor":tmsnEditorView,"fan-features":fanFeaturesView,"news-editor":tmflNewsEditorView,"hof-editor":()=>tmflCMSView("hof-editor"),"team-profile-editor":()=>tmflCMSView("team-profile-editor"),"ir-suspensions-editor":()=>tmflCMSView("ir-suspensions-editor"),"notification-editor":()=>tmflCMSView("notification-editor"),"poll-editor":()=>tmflCMSView("poll-editor"),"news-plus-editor":()=>tmflCMSView("news-plus-editor"),"awards-editor":()=>tmflCMSView("awards-editor"),"playoff-manager":()=>tmflCMSView("playoff-manager"),"engagement-editor":()=>tmflCMSView("engagement-editor"),"publishing-center":()=>tmflCMSView("publishing-center"),"roster-editor":rosterEditorView,"draft-central":draftEditorView,"expansion-draft-editor":()=>tmflCMSView("expansion-draft-editor"),"expansion-league-editor":expansionLeagueEditorView,schedule:scheduleView,admin:adminView,"history-editor":historyEditorView,"final-standings":finalStandingsView,picture:playoffPictureView,playoffs:playoffsView,"playoff-results":playoffResultsView,brackets:bracketsView}[tab])()}catch(error){console.error('TMFL screen render failed for',tab,error);const app=document.getElementById('app');if(app){const panel=document.createElement('div');panel.className='panel';const title=document.createElement('h2');title.textContent='This screen encountered an error';const detail=document.createElement('p');detail.textContent='Page: '+tab+' — '+(error&&error.message?error.message:String(error));panel.append(title,detail);app.replaceChildren(panel)}}}
 
 // Dashboard and information pages use official results for facts, never unsubmitted fan picks.
@@ -965,29 +965,28 @@ if(!localStorage.getItem(HISTORY_STORE)&&PUBLISHED_HISTORY.length){historyEntrie
 if(!localStorage.getItem(GOTW_HISTORY_STORE)&&PUBLISHED_GOTW_HISTORY.length){pastGotwEntries=PUBLISHED_GOTW_HISTORY.slice();savePastGotw()}
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
+render();
 </script>
 <script>
 (()=>{
 // TMFL page navigation — rebuilt as one controller, no legacy dropdown handlers.
-const TMFL_EDITOR_PAGES={
+const TMFL_EDITOR_NAV={
  teams:[['draft-central','Draft'],['expansion-draft-editor','Expansion Draft'],['roster-editor','Roster'],['team-profile-editor','Team Profiles'],['ir-suspensions-editor','IR / Suspensions']],
  league:[['in-season-cup','In-Season Cup'],['expansion-league-editor','Expansion League'],['news-editor','News'],['hof-editor','HOF'],['history-editor','History'],['awards-editor','Weekly Awards'],['playoff-manager','Playoff Management'],['schedule','Schedule'],['admin','Results'],['tmsn-editor','TMSN']],
  fans:[['fan-features','Fan Portal Features'],['poll-editor','Fan Poll Manager']],
  misc:[['home','Home'],['games','Game Predictor'],['standings','Standings'],['accuracy','My Accuracy'],['recaps','Weekly Recaps'],['history','League History'],['rules','Rules & Guide'],['final-standings','Final Standings Predictor'],['picture','Playoff Picture'],['playoffs','Playoff Predictor'],['playoff-results','Playoff Schedule & Results'],['brackets','My Predictions'],['notification-editor','Notification Manager'],['news-plus-editor','News Publishing'],['engagement-editor','Fan Engagement Dashboard'],['publishing-center','Publishing Center']]
 };
-(()=>{
- const category=document.getElementById('tmfl-editor-category');
- const page=document.getElementById('tmfl-editor-page');
- if(!category||!page){console.error('TMFL navigation controls missing');return}
- const categoryFor=id=>Object.keys(TMFL_EDITOR_PAGES).find(key=>TMFL_EDITOR_PAGES[key].some(([pageId])=>pageId===id))||'misc';
- const fill=(cat,selected)=>{category.value=cat;page.replaceChildren();for(const [id,label] of TMFL_EDITOR_PAGES[cat]){const o=document.createElement('option');o.value=id;o.textContent=label;page.appendChild(o)}page.value=TMFL_EDITOR_PAGES[cat].some(([id])=>id===selected)?selected:TMFL_EDITOR_PAGES[cat][0][0]};
- window.tmflSyncEditorNav=id=>fill(categoryFor(id),id);
- category.addEventListener('change',()=>{fill(category.value);page.focus()});
- page.addEventListener('change',()=>window.tmflNavigateEditor(page.value));
- // Start directly in Results so the Week 9 game can be entered; dropdown and content match.
- fill('league','admin');
- window.tmflNavigateEditor('admin');
-})();</script>
+const category=document.getElementById('tmfl-editor-category');
+const page=document.getElementById('tmfl-editor-page');
+function fillPages(selected){page.replaceChildren();for(const [id,label] of TMFL_EDITOR_NAV[category.value]){const option=document.createElement('option');option.value=id;option.textContent=label;page.appendChild(option)}if(selected&&TMFL_EDITOR_NAV[category.value].some(([id])=>id===selected))page.value=selected;else if(page.options.length)page.selectedIndex=0}
+function navigate(id){const match=Object.entries(TMFL_EDITOR_NAV).find(([,items])=>items.some(([key])=>key===id));if(!match)return;category.value=match[0];page.value=id;window.tmflNavigateEditor(id)}
+function sync(){category.value='league';fillPages('admin');}
+category.addEventListener('change',()=>{fillPages()});
+page.addEventListener('change',()=>navigate(page.value));
+sync();
+})();
+
+</script>
 <style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
 #tmfl-gh-dialog{position:fixed;inset:0;background:#000c;z-index:10000;display:none;place-items:center;padding:18px}
