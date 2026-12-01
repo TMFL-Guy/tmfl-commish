@@ -964,6 +964,9 @@ const PUBLISHED_PLAYOFF_RESULTS={};
 if(!localStorage.getItem(HISTORY_STORE)&&PUBLISHED_HISTORY.length){historyEntries=PUBLISHED_HISTORY.slice();saveHistory()}
 if(!localStorage.getItem(GOTW_HISTORY_STORE)&&PUBLISHED_GOTW_HISTORY.length){pastGotwEntries=PUBLISHED_GOTW_HISTORY.slice();savePastGotw()}
 if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
+if(!localStorage.getItem(PLAYOFF_STORE)&&Object.keys(PUBLISHED_PLAYOFF_RESULTS).length){playoffOfficial={...PUBLISHED_PLAYOFF_RESULTS};savePlayoffOfficial()}
+// Render the selected editor into the static fallback markup at startup.
+render();
 </script>
 <script>
 (()=>{
