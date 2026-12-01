@@ -981,7 +981,9 @@ let activeCategory='league';
 function categoryFor(id){return Object.keys(TMFL_EDITOR_NAV).find(k=>TMFL_EDITOR_NAV[k].some(([page])=>page===id))||activeCategory}
 function paint(id){
  activeCategory=categoryFor(id);
- nav.innerHTML='<div class="tmfl-nav-row" aria-label="Commissioner categories">'+Object.entries({teams:'Teams',league:'League',fans:'Fans',misc:'Misc'}).map(([k,v])=>'<button type="button" onclick="window.tmflShowCategory(\\''+k+'\\')" aria-pressed="'+(k===activeCategory)+'">'+v+'</button>').join('')+'</div><div class="tmfl-nav-row" aria-label="Commissioner pages">'+TMFL_EDITOR_NAV[activeCategory].map(([key,label])=>'<button type="button" onclick="window.tmflNavigateEditor(\\''+key+'\\')" aria-pressed="'+(key===id)+'">'+label+'</button>').join('')+'</div>';
+ nav.innerHTML='<div class="tmfl-nav-row" aria-label="Commissioner categories">'+Object.entries({teams:'Teams',league:'League',fans:'Fans',misc:'Misc'}).map(([k,v])=>'<button type="button" data-nav-category="'+k+'" aria-pressed="'+(k===activeCategory)+'">'+v+'</button>').join('')+'</div><div class="tmfl-nav-row" aria-label="Commissioner pages">'+TMFL_EDITOR_NAV[activeCategory].map(([key,label])=>'<button type="button" data-nav-page="'+key+'" aria-pressed="'+(key===id)+'">'+label+'</button>').join('')+'</div>';
+ nav.querySelectorAll('button[data-nav-category]').forEach(button=>{button.onclick=function(){activeCategory=this.dataset.navCategory;paint(tab);};});
+ nav.querySelectorAll('button[data-nav-page]').forEach(button=>{button.onclick=function(){window.tmflNavigateEditor(this.dataset.navPage);};});
 }
 window.tmflShowCategory=function(category){if(!TMFL_EDITOR_NAV[category])return;activeCategory=category;paint(tab);};
 window.tmflSyncEditorNav=paint;
