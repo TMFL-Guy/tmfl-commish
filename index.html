@@ -1011,8 +1011,12 @@ window.tmflSelectCategory=function(category){
 };
 window.tmflSelectPage=function(page){
  if(!Object.values(TMFL_EDITOR_NAV).some(items=>items.some(([id])=>id===page)))return;
- window.tmflNavigateEditor(page);
+ // Update the shared screen state and render synchronously from the page-select event.
+ tab=page;
+ render();
 };
+pageSelect.addEventListener('change',function(){window.tmflSelectPage(this.value)});
+categorySelect.addEventListener('change',function(){window.tmflSelectCategory(this.value)});
 window.tmflShowCategory=window.tmflSelectCategory;
 window.tmflSyncEditorNav=syncNavigation;
 syncNavigation(typeof tab==='string'?tab:'admin');
