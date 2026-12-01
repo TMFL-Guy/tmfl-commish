@@ -1012,7 +1012,7 @@ if(tmflPagePicker)tmflPagePicker.onchange=function(){
    event.preventDefault();
    tmflNavDiagnostic.textContent='Click received: '+button.textContent.trim()+' (tab: '+button.dataset.tab+').';
    document.querySelectorAll('#tmfl-editor-nav .nav-group').forEach(group=>group.open=false);
-   window.tmflNavigateEditor(button.dataset.tab);
+   try{if(typeof window.tmflNavigateEditor!=='function'){tmflNavDiagnostic.textContent='Click reached the menu, but the main navigation function did not load. Check the main script for a JavaScript error.';return;}window.tmflNavigateEditor(button.dataset.tab);if(tmflNavDiagnostic.textContent.startsWith('Click received:'))tmflNavDiagnostic.textContent='Navigation function returned without updating the status. Screen tab: '+button.dataset.tab+'.';}catch(error){tmflNavDiagnostic.textContent='Navigation error: '+(error&&error.message?error.message:String(error));}
   });
  }
  const tmflNavGroups=[...document.querySelectorAll('#tmfl-editor-nav details.nav-group')];
