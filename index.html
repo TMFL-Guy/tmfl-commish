@@ -1044,7 +1044,20 @@ document.addEventListener('focusin',event=>{
 #tmfl-gh-dialog input[type=password],#tmfl-gh-dialog input[type=text]{width:100%}
 #tmfl-gh-status{white-space:pre-wrap}
 </style>
+<style>
+#tmfl-gh-staff-lock{position:fixed;inset:0;background:#000d;z-index:10002;display:none;place-items:center;padding:18px}
+#tmfl-gh-staff-lock .panel{max-width:440px;width:100%;background:var(--panel,#202938);color:inherit;padding:22px;border-radius:12px;border:1px solid #8994a5}
+#tmfl-gh-staff-lock input{width:100%;margin:6px 0 12px;padding:10px}
+</style>
 <button id="tmfl-gh-token-access" type="button">GitHub Token Access</button>
+<div id="tmfl-gh-staff-lock" role="dialog" aria-modal="true" aria-labelledby="tmfl-gh-staff-title"><div class="panel">
+<h2 id="tmfl-gh-staff-title">TMFL Staff Verification</h2>
+<p>Enter your assigned 6-digit staff ID and staff password to access GitHub Token Access.</p>
+<label for="tmfl-gh-staff-id">6-digit Staff ID</label><input id="tmfl-gh-staff-id" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+<label for="tmfl-gh-staff-password">Staff Password</label><input id="tmfl-gh-staff-password" type="password" autocomplete="off" placeholder="Enter staff password">
+<p id="tmfl-gh-staff-status" role="status" aria-live="polite"></p>
+<div class="actions"><button id="tmfl-gh-staff-unlock" type="button">Unlock</button><button id="tmfl-gh-staff-cancel" type="button">Cancel</button></div>
+</div></div>
 <div id="tmfl-gh-token-dialog" role="dialog" aria-modal="true" aria-labelledby="tmfl-gh-token-title"><div class="panel">
 <h2 id="tmfl-gh-token-title">GitHub Token Access</h2>
 <p>Save your GitHub token for use by the Commissioner Portal on this browser. It is stored locally on this device and is not published to the Fan Portal.</p>
@@ -1188,7 +1201,14 @@ selected.onclick=()=>publish(item.value);document.getElementById('tmfl-gh-all').
 (()=>{
 const key='tmfl-gh-token',dialog=document.getElementById('tmfl-gh-token-dialog'),field=document.getElementById('tmfl-gh-saved-token'),status=document.getElementById('tmfl-gh-token-status'),toggle=document.getElementById('tmfl-gh-saved-toggle');
 const saved=()=>localStorage.getItem(key)||'';
-document.getElementById('tmfl-gh-token-access').onclick=()=>{field.value=saved();field.type='password';toggle.textContent='Show Token';toggle.setAttribute('aria-pressed','false');status.textContent=saved()?'A token is saved in this browser.':'No token is saved yet.';dialog.style.display='grid'};
+const staffLock=document.getElementById('tmfl-gh-staff-lock'),staffId=document.getElementById('tmfl-gh-staff-id'),staffPassword=document.getElementById('tmfl-gh-staff-password'),staffStatus=document.getElementById('tmfl-gh-staff-status');
+const staffCredentials={'438688':'fce9e59ed5983c505f693ec39a70f948a4dbd8a2724e211b5b9c7eb78e5c5fab'};
+async function staffDigest(value){const bytes=new TextEncoder().encode('TMFL-Commish-GH-Access-v1:'+value);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
+document.getElementById('tmfl-gh-token-access').onclick=()=>{staffId.value='';staffPassword.value='';staffStatus.textContent='';staffLock.style.display='grid';staffId.focus()};
+document.getElementById('tmfl-gh-staff-unlock').onclick=async()=>{const id=staffId.value.trim(),password=staffPassword.value;if(!/^\\d{6}$/.test(id)||!staffCredentials[id]){staffStatus.textContent='Staff ID or password is incorrect.';return}const digest=await staffDigest(id+':'+password);if(digest!==staffCredentials[id]){staffStatus.textContent='Staff ID or password is incorrect.';staffPassword.value='';return}staffLock.style.display='none';staffPassword.value='';field.value=saved();field.type='password';toggle.textContent='Show Token';toggle.setAttribute('aria-pressed','false');status.textContent=saved()?'A token is saved in this browser.':'No token is saved yet.';dialog.style.display='grid'};
+document.getElementById('tmfl-gh-staff-cancel').onclick=()=>{staffLock.style.display='none';staffId.value='';staffPassword.value=''};
+staffPassword.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('tmfl-gh-staff-unlock').click()});
+staffId.addEventListener('input',()=>{staffId.value=staffId.value.replace(/\\D/g,'').slice(0,6)});
 document.getElementById('tmfl-gh-close-token').onclick=()=>{dialog.style.display='none';field.value='';field.type='password';toggle.textContent='Show Token'};
 toggle.onclick=()=>{const show=field.type==='password';field.type=show?'text':'password';toggle.textContent=show?'Hide Token':'Show Token';toggle.setAttribute('aria-pressed',String(show))};
 document.getElementById('tmfl-gh-save-token').onclick=()=>{const value=field.value.trim();if(!value){status.textContent='Paste a token before saving.';return}localStorage.setItem(key,value);status.textContent='GitHub token saved locally in this browser. It is not sent to the Fan Portal.'};
