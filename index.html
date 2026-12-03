@@ -1032,12 +1032,28 @@ document.addEventListener('focusin',event=>{
 
 </script>
 <style>
+#tmfl-gh-token-access{position:fixed;right:16px;bottom:70px;z-index:9999;background:#283347;border:2px solid #fff;color:#fff;font-weight:700}
+#tmfl-gh-token-dialog{position:fixed;inset:0;background:#000c;z-index:10001;display:none;place-items:center;padding:18px}
+#tmfl-gh-token-dialog .panel{max-width:560px;width:100%}
+#tmfl-gh-token-dialog input{width:100%}
+</style>
+<style>
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
 #tmfl-gh-dialog{position:fixed;inset:0;background:#000c;z-index:10000;display:none;place-items:center;padding:18px}
 #tmfl-gh-dialog .panel{max-width:650px;width:100%;max-height:90vh;overflow:auto}
 #tmfl-gh-dialog input[type=password],#tmfl-gh-dialog input[type=text]{width:100%}
 #tmfl-gh-status{white-space:pre-wrap}
 </style>
+<button id="tmfl-gh-token-access" type="button">GitHub Token Access</button>
+<div id="tmfl-gh-token-dialog" role="dialog" aria-modal="true" aria-labelledby="tmfl-gh-token-title"><div class="panel">
+<h2 id="tmfl-gh-token-title">GitHub Token Access</h2>
+<p>Save your GitHub token for use by the Commissioner Portal on this browser. It is stored locally on this device and is not published to the Fan Portal.</p>
+<label for="tmfl-gh-saved-token">GitHub token</label>
+<div class="row"><input id="tmfl-gh-saved-token" type="password" autocomplete="off" placeholder="github_pat_..." style="flex:1"><button id="tmfl-gh-saved-toggle" type="button" aria-pressed="false">Show Token</button></div>
+<p class="muted">Local browser storage is not encrypted. Anyone with access to this browser profile or its developer tools may be able to access the token. Use a fine-grained token limited to TMFL-Guy/tmfl-commish's required publishing permissions, and avoid shared devices.</p>
+<div class="actions"><button id="tmfl-gh-save-token" type="button">Save Token</button><button id="tmfl-gh-clear-token" type="button">Clear Saved Token</button><button id="tmfl-gh-close-token" type="button">Close</button></div>
+<p id="tmfl-gh-token-status" role="status" aria-live="polite"></p>
+</div></div>
 <button id="tmfl-gh-publish" type="button">Publish to GitHub</button>
 <div id="tmfl-gh-dialog"><div class="panel"><h2>TMFL · Publish to GitHub</h2>
 <p>Publish all commissioner data to the public fan repository. Use a fine-grained token restricted to <strong>TMFL-Guy/fan-tmfl-portal</strong> with Contents: Read and write. Your token is not saved.</p>
@@ -1050,7 +1066,7 @@ document.addEventListener('focusin',event=>{
 'use strict';
 const repo='TMFL-Guy/fan-tmfl-portal',root='https://api.github.com',dialog=document.getElementById('tmfl-gh-dialog'),status=document.getElementById('tmfl-gh-status'),input=document.getElementById('tmfl-gh-token'),toggle=document.getElementById('tmfl-gh-toggle');
 let token='',busy=false;
-document.getElementById('tmfl-gh-publish').onclick=()=>dialog.style.display='grid';
+document.getElementById('tmfl-gh-publish').onclick=()=>{input.value=localStorage.getItem('tmfl-gh-token')||'';dialog.style.display='grid'};
 document.getElementById('tmfl-gh-close').onclick=()=>{if(busy)return;dialog.style.display='none';input.value='';input.type='password';toggle.textContent='Show Token';token=''};
 toggle.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';toggle.textContent=show?'Hide Token':'Show Token';toggle.setAttribute('aria-pressed',String(show))};
 function tell(s){status.textContent=s}
@@ -1075,7 +1091,7 @@ const categories={
 };
 const category=document.getElementById('tmfl-gh-category'),item=document.getElementById('tmfl-gh-item'),selected=document.getElementById('tmfl-gh-selected');
 function updateOptions(){item.innerHTML='';for(const [value,label] of categories[category.value]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;item.appendChild(opt)}}category.onchange=updateOptions;updateOptions();
-async function publish(kind){if(busy)return;busy=true;token=input.value.trim();selected.disabled=true;category.disabled=true;item.disabled=true;
+async function publish(kind){if(busy)return;busy=true;token=input.value.trim()||localStorage.getItem('tmfl-gh-token')||'';selected.disabled=true;category.disabled=true;item.disabled=true;
  try{
  if(!token)throw Error('Enter a GitHub token first.');
  tell('Verifying GitHub account…');const me=await request('/user');if(me.login.toLowerCase()!=='tmfl-guy')throw Error('Only TMFL-Guy may publish. Signed in as '+me.login);
@@ -1166,6 +1182,17 @@ async function publish(kind){if(busy)return;busy=true;token=input.value.trim();s
  finally{token='';input.value='';input.type='password';toggle.textContent='Show Token';toggle.setAttribute('aria-pressed','false');busy=false;selected.disabled=false;category.disabled=false;item.disabled=false}
 }
 selected.onclick=()=>publish(item.value);document.getElementById('tmfl-gh-all').onclick=()=>publish('all');
+})();
+</script>
+<script>
+(()=>{
+const key='tmfl-gh-token',dialog=document.getElementById('tmfl-gh-token-dialog'),field=document.getElementById('tmfl-gh-saved-token'),status=document.getElementById('tmfl-gh-token-status'),toggle=document.getElementById('tmfl-gh-saved-toggle');
+const saved=()=>localStorage.getItem(key)||'';
+document.getElementById('tmfl-gh-token-access').onclick=()=>{field.value=saved();field.type='password';toggle.textContent='Show Token';toggle.setAttribute('aria-pressed','false');status.textContent=saved()?'A token is saved in this browser.':'No token is saved yet.';dialog.style.display='grid'};
+document.getElementById('tmfl-gh-close-token').onclick=()=>{dialog.style.display='none';field.value='';field.type='password';toggle.textContent='Show Token'};
+toggle.onclick=()=>{const show=field.type==='password';field.type=show?'text':'password';toggle.textContent=show?'Hide Token':'Show Token';toggle.setAttribute('aria-pressed',String(show))};
+document.getElementById('tmfl-gh-save-token').onclick=()=>{const value=field.value.trim();if(!value){status.textContent='Paste a token before saving.';return}localStorage.setItem(key,value);status.textContent='GitHub token saved locally in this browser. It is not sent to the Fan Portal.'};
+document.getElementById('tmfl-gh-clear-token').onclick=()=>{localStorage.removeItem(key);field.value='';status.textContent='Saved token cleared from this browser.'};
 })();
 </script>
 <script>if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('TMFL PWA worker:',e.message)))}</script><script>(()=>{const names={'Yellowstone Sentinels':'Sentinels','San Antonio Brahmas':'Brahmas','Toronto Argonauts':'Argonauts','Utah Huskies':'Huskies'};function clean(){for(const o of document.querySelectorAll('select option')){const n=names[o.textContent.trim()];if(n)o.textContent=n;}}clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});})();</script><script>(()=>{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/tmfl/i.test(k))continue;try{const d=JSON.parse(localStorage.getItem(k));let changed=false;function walk(o){if(!o||typeof o!=='object')return;if(o.player==='Jacob Moss'||o.name==='Jacob Moss'){if(o.player)o.player="Ja'Kobi Lane";if(o.name)o.name="Ja'Kobi Lane";o.number='8';for(const f of ['school','college','source'])if(f in o)o[f]='USC';if('experience' in o)o.experience='Rookie';changed=true;}else Object.values(o).forEach(walk);}walk(d);if(changed)localStorage.setItem(k,JSON.stringify(d));}catch(e){}}})();</script></body></html>
