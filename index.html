@@ -1046,6 +1046,9 @@ document.addEventListener('focusin',event=>{
 #tmfl-gh-token-dialog input{width:100%}
 </style>
 <style>
+/* Keep navigation dropdowns below the fixed publishing controls. */
+#tmfl-editor-nav{z-index:10!important}
+#tmfl-editor-nav .nav-menu{z-index:11!important}
 #tmfl-gh-publish{position:fixed;right:16px;bottom:16px;z-index:9999;background:#a80922;border:2px solid white;color:white;font-weight:700}
 #tmfl-gh-dialog{position:fixed;inset:0;background:#000c;z-index:10000;display:none;place-items:center;padding:18px}
 #tmfl-gh-dialog .panel{max-width:650px;width:100%;max-height:90vh;overflow:auto}
