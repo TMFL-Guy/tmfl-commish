@@ -288,7 +288,7 @@ function tmsnExportVideoLinks(){
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='tmsn-replay-updates.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 const TMSN_HIGHLIGHTS_STORE='tmfl-commissioner-tmsn-highlights';
-let tmsnHighlights=read(TMSN_HIGHLIGHTS_STORE,[]);
+let tmsnHighlights=read(TMSN_HIGHLIGHTS_STORE,[]).filter(h=>h.competition!=='cup');
 if(!Array.isArray(tmsnHighlights))tmsnHighlights=[];
 let tmsnHighlightEditId='';
 function tmsnSaveHighlight(){
@@ -438,6 +438,7 @@ window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSO
 
 /* TMFL In-Season Cup: isolated from the regular-season schedule. */
 const CUP_STORE='tmfl-cup-editor-v1';
+try{localStorage.removeItem(CUP_STORE)}catch{}
 const CUP_DIVISIONS=DIVS;
 const CUP_TEAMS=PROFILE_TEAMS;
 const CUP_SLOTS=['Group GOTW','Cup Semifinal','Cup Final','First Round GOTW','Quarterfinal GOTW','Primetime'];
