@@ -423,7 +423,7 @@ window.tmflUploadAnnouncementGraphic=async event=>{
   const path='announcement-images/'+Date.now()+'-'+safe+'.'+ext;
   const response=await fetch('https://api.github.com/repos/TMFL-Guy/fan-tmfl-portal/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({message:'Add rookie announcement graphic: '+file.name,content:btoa(binary),branch:'main'})});
   const data=await response.json();if(!response.ok)throw Error(data.message||'GitHub upload failed (HTTP '+response.status+')');
-  const url='https://tmfl-guy.github.io/fan-tmfl-portal/'+path;
+  const url='https://raw.githubusercontent.com/TMFL-Guy/fan-tmfl-portal/main/'+path;
   const field=document.getElementById('cms-imageUrl');if(field)field.value=url;
   setStatus('Graphic uploaded. Save the entry, then publish Rookie Announcements.');
   let preview=document.getElementById('tmfl-announcement-preview');if(!preview){preview=document.createElement('img');preview.id='tmfl-announcement-preview';preview.alt='Uploaded announcement graphic preview';preview.style.cssText='display:block;max-width:100%;max-height:320px;object-fit:contain;margin:12px auto;border-radius:8px';document.getElementById('tmfl-announcement-drop')?.appendChild(preview)}preview.src=url;
