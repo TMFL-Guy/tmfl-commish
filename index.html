@@ -325,17 +325,6 @@ function tmsnHighlightsEditorView(){
  '<div class="actions"><button onclick="tmsnSaveHighlight()">'+(editing.id?'Update Highlight':'Add Highlight')+'</button><button onclick="tmsnClearHighlightEdit()">Clear Form</button><button onclick="tmsnExportHighlights()">Export Highlights JSON</button></div></div>'+
  '<div class="grid">'+(tmsnHighlights.length?tmsnHighlights.map(h=>'<div class="game"><h3>'+esc(h.title)+'</h3><p class="muted">'+(h.competition==='cup'?'In-Season Cup · ':'Regular Season · ')+(h.week===-1?'Preseason':'Week '+h.week)+'</p><div class="actions"><button onclick="tmsnEditHighlight(&quot;'+esc(h.id)+'&quot;)">Edit</button><button onclick="tmsnDeleteHighlight(&quot;'+esc(h.id)+'&quot;)">Delete</button></div></div>').join(''):'<div class="panel">No highlight reels added yet.</div>')+'</div>';
 }
-function tmsnCupEditorGames(){
- const groups=cupData.games.filter(g=>g.stage==='group'&&g.away&&g.home&&CUP_SLOTS.includes(cupSlotLabel(g.slot))).map(g=>({...g,label:'Group '+g.group+' · '+cupSlotLabel(g.slot)}));
- const labels=['Opening Round','Second Round','Third Round','Quarterfinals','Semifinals','Championship'];
- const knockout=Object.entries(cupData.knockout||{}).filter(([id,m])=>/^CUP-K[1-6]-[1-8]$/.test(id)&&m.a?.team&&m.b?.team).map(([id,m])=>({id,away:m.a.team,home:m.b.team,label:labels[Number(id.match(/K(\d)/)[1])-1]}));
- return [...groups,...knockout];
-}
-function tmsnCupEditorView(){
- const games=tmsnCupEditorGames();
- return '<section class="panel"><h2>In-Season Cup Replay Editor</h2><p>Televised group games and assigned knockout matchups from the Cup editor. Save Drive links here, then use Publish to GitHub → League → TMSN.</p><div class="grid">'+(games.map(g=>'<div class="game"><h3>'+esc(g.away)+' @ '+esc(g.home)+'</h3><p class="muted">'+esc(g.id)+' · '+esc(g.label)+'</p><label>Google Drive video link<input style="display:block;width:100%;margin:8px 0" id="tmsn-link-'+esc(g.id)+'" value="'+esc(tmsnEditorLinks[g.id]||'')+'" placeholder="Paste Drive video link"></label><div class="actions"><button onclick="tmsnSetLink(&quot;'+esc(g.id)+'&quot;)">Save Replay Link</button><label>Import Game File<input type="file" accept="video/*" onchange="tmsnImportGameFile(&quot;'+esc(g.id)+'&quot;,this)"></label></div><div id="tmsn-preview-'+esc(g.id)+'"></div></div>').join('')||'<p>No eligible Cup matchups in the local Cup editor yet.</p>')+'</div></section>';
-}
-
 const TMSN_NEWS_STORE='tmfl-commissioner-tmsn-news';
 let tmsnNews=read(TMSN_NEWS_STORE,[]),tmsnNewsEdit='';
 if(!Array.isArray(tmsnNews))tmsnNews=[];
