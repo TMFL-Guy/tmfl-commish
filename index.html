@@ -665,11 +665,32 @@ const officialRecords=()=>{
 };
 const completedWeeks=()=>Array.from({length:18},(_,i)=>i+1).filter(w=>gamesByWeek(w).length>0&&gamesByWeek(w).every(g=>!!officialResult(g)));
 const latestCompletedWeek=()=>Math.max(0,...completedWeeks());
+let tmflAnalyticsSnapshot=null,tmflAnalyticsLoading=false,tmflAnalyticsError='',tmflAnalyticsAttempted=false;
+async function tmflLoadAnalytics(force=false){
+ if(tmflAnalyticsLoading)return;
+ tmflAnalyticsAttempted=true;
+ tmflAnalyticsLoading=true;
+ try{
+  const response=await fetch('./tmfl-analytics.json?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw Error('Analytics snapshot is not available yet.');
+  const data=await response.json();
+  if(!data||typeof data!=='object')throw Error('Analytics data is invalid.');
+  tmflAnalyticsSnapshot=data;tmflAnalyticsError='';
+ }catch(error){tmflAnalyticsError=error.message||'Could not load analytics.'}
+ finally{tmflAnalyticsLoading=false;if(tab==='home')render()}
+}
+function tmflAnalyticsPanel(){
+ if(!tmflAnalyticsSnapshot&&!tmflAnalyticsLoading&&!tmflAnalyticsAttempted)tmflLoadAnalytics();
+ const d=tmflAnalyticsSnapshot;
+ const fmt=n=>Number.isFinite(Number(n))?Number(n).toLocaleString():'—';
+ const sections=Array.isArray(d?.top_sections)?d.top_sections:[];
+ return `<section class="panel"><div class="row space"><div><h2>Fan Portal Analytics</h2><p class="muted">Traffic and registered account totals from the Fan Portal.</p></div><button onclick="tmflLoadAnalytics(true)">Refresh</button></div>${d?`<div class="grid"><div class="game"><h3>Total visitors</h3><strong>${fmt(d.total_visits)}</strong><p class="muted">All-time estimated visitors</p></div><div class="game"><h3>Today's visitors</h3><strong>${fmt(d.today_visits)}</strong><p class="muted">UTC day</p></div><div class="game"><h3>Fan accounts created</h3><strong>${fmt(d.firebase_accounts)}</strong><p class="muted">Registered Firebase accounts</p></div></div><h3>Most visited sections</h3>${sections.length?sections.slice(0,5).map((x,i)=>`<div class="mini-row"><span>${i+1}. ${esc(x.name||'Fan Portal')}</span><strong>${fmt(x.visits)}</strong></div>`).join(''):'<p class="muted">No section activity has been recorded yet.</p>'}<p class="muted">Last updated: ${d.updated_at?new Date(d.updated_at).toLocaleString():'Unknown'}. Visitor totals are estimates and may not equal distinct individual people.</p>`:`<p class="muted">${esc(tmflAnalyticsError||'Loading analytics…')}</p><p class="muted">The analytics feed will appear after the scheduled data job is configured and runs successfully.</p>`}</section>`;
+}
 function homeView(){
  const done=SCHEDULE.filter(g=>officialResult(g)).length, next=Array.from({length:18},(_,i)=>i+1).find(w=>gamesByWeek(w).some(g=>!officialResult(g)))||18;
  const gs=gamesByWeek(next),completed=officialGamesForWeek(next),pending=gs.filter(g=>!officialResult(g));
  const r=officialRecords(),ss=seeds(r),last=SCHEDULE.filter(g=>officialResult(g)).slice(-5).reverse();
- return `<div class="panel"><h2>TMFL League Dashboard</h2><p class="muted">Official season updates and your personal prediction tools in one place.</p><div class="grid"><div class="game"><h3>Current schedule</h3><strong>Week ${next}</strong><p>${completed.length}/${gs.length} games final this week</p></div><div class="game"><h3>Season progress</h3><strong>${done} / ${SCHEDULE.length}</strong><p>Official regular-season finals</p></div><div class="game"><h3>Completed standings week</h3><strong>${latestCompletedWeek()?`Week ${latestCompletedWeek()}`:'None yet'}</strong><p>Accuracy updates after all games in a week are final</p></div></div></div><div class="grid"><div class="panel"><h3>Next matchups · Week ${next}</h3>${pending.length?pending.slice(0,7).map(g=>`<div class="mini-row">${esc(g.away)} @ ${esc(g.home)} <span class="muted">${esc(g.slot)}</span></div>`).join(''):'<p class="muted">All games for this week are final.</p>'}<button onclick="tab='games';state.week=${next};persist();render()">Open Game Predictor</button></div><div class="panel"><h3>Recent official finals</h3>${last.length?last.map(g=>`<div class="mini-row">${scoreLine(g,officialResult(g))}<span class="muted">W${g.week}</span></div>`).join(''):'<p class="muted">No official finals have been published yet.</p>'}<button onclick="tab='recaps';render()">View Weekly Recaps</button></div><div class="panel"><h3>Current conference leaders</h3>${['AFC','NFC'].map(c=>`<div class="mini-row"><strong>${c}</strong><span>${esc(ss[c][0])} · ${r[ss[c][0]].w}-${r[ss[c][0]].l}-${r[ss[c][0]].ties}</span></div>`).join('')}<p class="muted">Leaders based on official results only; ties are broken using TMFL standings rules.</p><button onclick="tab='picture';render()">Playoff Picture</button></div></div>`;
+ return `${tmflAnalyticsPanel()}<div class="panel"><h2>TMFL League Dashboard</h2><p class="muted">Official season updates and your personal prediction tools in one place.</p><div class="grid"><div class="game"><h3>Current schedule</h3><strong>Week ${next}</strong><p>${completed.length}/${gs.length} games final this week</p></div><div class="game"><h3>Season progress</h3><strong>${done} / ${SCHEDULE.length}</strong><p>Official regular-season finals</p></div><div class="game"><h3>Completed standings week</h3><strong>${latestCompletedWeek()?`Week ${latestCompletedWeek()}`:'None yet'}</strong><p>Accuracy updates after all games in a week are final</p></div></div></div><div class="grid"><div class="panel"><h3>Next matchups · Week ${next}</h3>${pending.length?pending.slice(0,7).map(g=>`<div class="mini-row">${esc(g.away)} @ ${esc(g.home)} <span class="muted">${esc(g.slot)}</span></div>`).join(''):'<p class="muted">All games for this week are final.</p>'}<button onclick="tab='games';state.week=${next};persist();render()">Open Game Predictor</button></div><div class="panel"><h3>Recent official finals</h3>${last.length?last.map(g=>`<div class="mini-row">${scoreLine(g,officialResult(g))}<span class="muted">W${g.week}</span></div>`).join(''):'<p class="muted">No official finals have been published yet.</p>'}<button onclick="tab='recaps';render()">View Weekly Recaps</button></div><div class="panel"><h3>Current conference leaders</h3>${['AFC','NFC'].map(c=>`<div class="mini-row"><strong>${c}</strong><span>${esc(ss[c][0])} · ${r[ss[c][0]].w}-${r[ss[c][0]].l}-${r[ss[c][0]].ties}</span></div>`).join('')}<p class="muted">Leaders based on official results only; ties are broken using TMFL standings rules.</p><button onclick="tab='picture';render()">Playoff Picture</button></div></div>`;
 }
 function accuracyView(){
  const finals=SCHEDULE.filter(g=>officialResult(g)),p=bracket().games;
