@@ -38,7 +38,7 @@ const [allTime, todayStats, hits, firebaseAccounts] = await Promise.all([
   countFirebaseUsers()
 ]);
 
-const pathRows = Array.isArray(hits.stats) ? hits.stats : (Array.isArray(hits.hits) ? hits.hits : []);
+const pathRows = Array.isArray(hits.hits) ? hits.hits : [];
 const topSections = pathRows
   .filter(row => String(row.path || '').replace(/^\//, '').startsWith('section-'))
   .map(row => ({
@@ -50,8 +50,8 @@ const topSections = pathRows
 
 const payload = {
   updated_at: now.toISOString(),
-  total_visits: Number(allTime.total || 0),
-  today_visits: Number(todayStats.total || 0),
+  total_visits: Math.max(0, Number(allTime.total || 0) - Number(allTime.total_events || 0)),
+  today_visits: Math.max(0, Number(todayStats.total || 0) - Number(todayStats.total_events || 0)),
   firebase_accounts: firebaseAccounts,
   top_sections: topSections
 };
