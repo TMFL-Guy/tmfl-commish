@@ -665,9 +665,10 @@ const officialRecords=()=>{
 };
 const completedWeeks=()=>Array.from({length:18},(_,i)=>i+1).filter(w=>gamesByWeek(w).length>0&&gamesByWeek(w).every(g=>!!officialResult(g)));
 const latestCompletedWeek=()=>Math.max(0,...completedWeeks());
-let tmflAnalyticsSnapshot=null,tmflAnalyticsLoading=false,tmflAnalyticsError='';
+let tmflAnalyticsSnapshot=null,tmflAnalyticsLoading=false,tmflAnalyticsError='',tmflAnalyticsAttempted=false;
 async function tmflLoadAnalytics(force=false){
  if(tmflAnalyticsLoading)return;
+ tmflAnalyticsAttempted=true;
  tmflAnalyticsLoading=true;
  try{
   const response=await fetch('./tmfl-analytics.json?ts='+Date.now(),{cache:'no-store'});
@@ -679,7 +680,7 @@ async function tmflLoadAnalytics(force=false){
  finally{tmflAnalyticsLoading=false;if(tab==='home')render()}
 }
 function tmflAnalyticsPanel(){
- if(!tmflAnalyticsSnapshot&&!tmflAnalyticsLoading)tmflLoadAnalytics();
+ if(!tmflAnalyticsSnapshot&&!tmflAnalyticsLoading&&!tmflAnalyticsAttempted)tmflLoadAnalytics();
  const d=tmflAnalyticsSnapshot;
  const fmt=n=>Number.isFinite(Number(n))?Number(n).toLocaleString():'—';
  const sections=Array.isArray(d?.top_sections)?d.top_sections:[];
