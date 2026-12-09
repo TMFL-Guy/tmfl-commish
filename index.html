@@ -1018,7 +1018,7 @@ if(!Array.isArray(tmflEditorDraft)||!tmflEditorDraft.length){
  try{localStorage.setItem(TMFL_DRAFT_EDITOR_STORE,JSON.stringify(tmflEditorDraft))}catch(e){console.warn('Could not initialize recovered draft',e)}
 }
 let tmflDraftPicksUpdated=false;
-for(const p of tmflEditorDraft){if(Number(p.overall)===11){if(Number(p.round)!==3||Number(p.roundPick)!==1){p.round=3;p.roundPick=1;tmflDraftPicksUpdated=true;}}else if(Number(p.overall)===12){if(Number(p.round)!==3||Number(p.roundPick)!==2){p.round=3;p.roundPick=2;tmflDraftPicksUpdated=true;}}}
+for(const p of tmflEditorDraft){const overall=Number(p.overall);const correction=overall===11?{round:3,roundPick:1}:overall===12?{round:3,roundPick:2}:overall===15?{round:4,roundPick:3}:overall===16?{round:4,roundPick:4}:null;if(correction&&(Number(p.round)!==correction.round||Number(p.roundPick)!==correction.roundPick)){p.round=correction.round;p.roundPick=correction.roundPick;tmflDraftPicksUpdated=true;}}
 if(tmflDraftPicksUpdated){try{localStorage.setItem(TMFL_DRAFT_EDITOR_STORE,JSON.stringify(tmflEditorDraft))}catch(e){console.warn('Could not update corrected draft picks',e)}}
 if(PUBLIC_PORTAL)tmflEditorDraft=PUBLISHED_DRAFT.slice();
 let tmflRosterTeam=TEAMS[0];
