@@ -604,7 +604,7 @@ function cupSlotsHTML(){
 }
 function cupBracketEntryCard(g,index,label){
  const teams=CUP_TEAMS.slice().sort((a,b)=>cupSeed(a)-cupSeed(b));
- const options=['<option value="">Select team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
+ const options=['<option value="">Select team…</option>','<option value="__BYE__">BYE</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
  const score=cupData.scores[g.id]||{};
  const line=(slot,side)=>{
   const team=cupData.slots[slot]||'',seed=team?cupSeed(team):'';
