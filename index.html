@@ -584,7 +584,8 @@ function cupManualGameCard(round,index,id,label){
  const slots=round==='R28'?cupData.slots:cupData.roundSlots[round],score=cupData.scores[id]||{};
  const line=side=>{const n=index*2+(side==='b'?1:0),team=slots[n]||'';
   const change=round==='R28'?'cupSetSlot('+n+',this.value)':"cupSetRoundSlot('"+round+"',"+n+",this.value)";
-  return '<div class="teamrow"><select aria-label="'+label+' '+side+' team" onchange="'+change+'">'+teams.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+id+'\',\''+side+'\',this.value)"></div>';};
+  const seed=team&&team!=='__BYE__'?cupSeed(team):'';const seedOptions='<option value="">—</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(seed===i+1?'selected':'')+'>'+(i+1)+'</option>').join('');
+  return '<div class="teamrow"><select aria-label="'+label+' '+side+' team" onchange="'+change+'">'+teams.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><select aria-label="'+label+' '+side+' seed" '+(!team||team==='__BYE__'?'disabled':'')+' onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)">'+seedOptions+'</select><input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+id+'\',\''+side+'\',this.value)"></div>';};
  return '<div class="game" style="min-width:210px"><strong>'+label+'</strong>'+line('a')+line('b')+'<label><input type="checkbox" '+(score.ot?'checked':'')+' onchange="cupSetOT(\''+id+'\',this.checked)"> Overtime</label></div>';
 }
 function cupSetRoundSlot(round,index,team){
