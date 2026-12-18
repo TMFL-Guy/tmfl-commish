@@ -546,7 +546,7 @@ function cupSeed(team){return Number(cupData.assignments[team])||null}
 function cupTeamAtSeed(seed){return CUP_TEAMS.find(t=>cupSeed(t)===seed)||''}
 function cupWinner(id,a,b){
  const s=cupData.scores[id]||{};
- if(!a||!b||typeof s.a!=='number'||typeof s.b!=='number'||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
+ if(!a&&!b)return '';if(a&&!b)return a;if(b&&!a)return b;if(typeof s.a!=='number'||typeof s.b!=='number'||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
  return s.a>s.b?a:b;
 }
 function cupPlayInWinner(id){const pair=id==='PI-1'?[cupTeamAtSeed(31),cupTeamAtSeed(34)]:[cupTeamAtSeed(32),cupTeamAtSeed(33)];return cupWinner(id,pair[0],pair[1])}
@@ -600,7 +600,7 @@ function cupSlotsHTML(){
   return '<div class="tmfl-cup-entry-line"><select class="tmfl-cup-seed-select" aria-label="Seed for bracket slot '+(i+1)+'" disabled>'+seedOptions+'</select><select class="tmfl-cup-team-select" aria-label="Team for bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><input class="tmfl-cup-score-input" type="number" min="0" max="999" aria-label="Score for '+cupEsc(team||'team in slot '+(i+1))+'" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+gameId+'\',\''+side+'\',this.value)"></div>';
  };
  const games=Array.from({length:16},(_,g)=>'<div class="tmfl-cup-entry-game"><div class="tmfl-cup-entry-game-title">Game '+(g+1)+'</div>'+slotLine(cupData.slots[g*2]||'',g*2)+slotLine(cupData.slots[g*2+1]||'',g*2+1)+'</div>').join('');
- return '<section class="panel"><h3>Opening-Round Bracket Placement</h3><p>Each line is one team: seed on the left, team name in the middle, and that team’s game score on the right. Choose teams for each matchup and enter scores when the game is played. The bracket will not reseed automatically.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-entry-bracket">'+games+'</div></section>';
+ return '<section class="panel"><h3>Opening-Round Bracket Placement</h3><p>Each line is one team: seed on the left, team name in the middle, and that team’s game score on the right. Choose teams for each matchup and enter scores when played. Leave an opponent blank to create a bye and advance the other team automatically. The bracket will not reseed automatically.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-entry-bracket">'+games+'</div></section>';
 }
 function cupBracketEntryCard(g,index,label){
  const teams=CUP_TEAMS.slice().sort((a,b)=>cupSeed(a)-cupSeed(b));
@@ -616,17 +616,17 @@ function cupBracketEntryCard(g,index,label){
  return '<div class="game tmfl-cup-select-game"><strong>'+label+'</strong>'+line(index*2,'a')+line(index*2+1,'b')+'</div>';
 }
 function cupBracketHTML(){
- const rounds=cupRoundGames(),labels=['Round of 32','Round of 16','Quarterfinals','Semifinals','Championship'];
+ const rounds=cupRoundGames(),labels=['Round of 28','Round of 16','Quarterfinals','Semifinals','Final'];
  const side=(indices,reverse)=>'<div class="tmfl-cup-half '+(reverse?'right':'left')+'">'+rounds.slice(0,4).map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+indices[r].map(i=>{const g=round[i];return r===0?cupBracketEntryCard(g,i,labels[r]+' · Game '+(i+1)):cupGameCard(g.id,labels[r]+' · Game '+(i+1),g.a,g.b)}).join('')+'</div>').join('')+'</div>';
  const left=side([[0,1,2,3,4,5,6,7],[0,1,2,3],[0,1],[0]],false);
  const right=side([[15,14,13,12,11,10,9,8],[7,6,5,4],[3,2],[1]],true);
  const final=rounds[4][0];
- return '<section class="panel"><h3>Connected Main Bracket — Team Placement</h3><p>Choose teams directly in the Round of 32 matchups. Each line shows the seed on the left, team selector in the middle, and score on the right. Winners advance through the connected bracket; later rounds are not automatically reseeded.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
+ return '<section class="panel"><h3>Connected Main Bracket — Team Placement</h3><p>Choose teams directly in the Round of 28 bracket. Leave one side of a matchup empty to create a bye; the occupied team advances automatically. You can also leave a QF opponent empty to send the highest remaining seed directly to the Semifinals. Winners otherwise advance through the connected bracket without automatic reseeding.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
 }
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
  const assigned=CUP_TEAMS.filter(t=>cupSeed(t)).length,unique=new Set(CUP_TEAMS.map(cupSeed).filter(Boolean)).size;
- return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Set the 34 seeds, enter qualification scores, then manually place the 32 qualifiers into the opening bracket. Winners advance through connected slots without automatic reseeding.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="document.getElementById(\'tmfl-gh-publish\').click()">Open ISC Publisher</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">Use Publishing Center → League → ISC Bracket &amp; Results to publish the official bracket and scores to the Fan Portal.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupQualifyingHTML()+cupBracketHTML();
+ return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Set the 34 seeds, enter qualification scores, then manually place qualifiers into the Round of 28 bracket and add byes where needed. Winners advance through connected slots without automatic reseeding.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="document.getElementById(\'tmfl-gh-publish\').click()">Open ISC Publisher</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">Use Publishing Center → League → ISC Bracket &amp; Results to publish the official bracket and scores to the Fan Portal.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupQualifyingHTML()+cupBracketHTML();
 }
 function cupResetScores(){if(!confirm('Clear every In-Season Cup score?'))return;cupData.scores={};cupData.published=false;cupSave();render()}
 function cupExport(){
