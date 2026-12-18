@@ -543,8 +543,8 @@ function cupPlayInWinner(id){
  return cupWinner(id,pair[0],pair[1]);
 }
 function cupTeamForSeed(seed){
- if(seed===31)return cupPlayInWinner('PI-1');
- if(seed===32)return cupPlayInWinner('PI-2');
+ if(seed===31)return cupPlayInWinner('PI-2');
+ if(seed===32)return cupPlayInWinner('PI-1');
  return cupTeamAtSeed(seed);
 }
 const CUP_R32=Array.from({length:14},(_,i)=>({id:'R32-'+(i+1),a:5+i,b:32-i}));
