@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TMFL Commissioner</title><meta name="theme-color" content="#a80922"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TMFL Commish"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./tmfl-512.png"><link rel="apple-touch-icon" href="./tmfl-512.png"><style>
 :root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#f6f6f7;background:#0c1017}*{box-sizing:border-box}body{margin:0}header{background:#a80922;border-bottom:3px solid #fff;padding:20px max(18px,calc((100vw - 1160px)/2))}h1{margin:0;font-size:clamp(26px,4vw,42px)}h2{margin:8px 0 12px}h3{margin:10px 0}main{max-width:1160px;margin:auto;padding:18px}nav,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav{margin-bottom:16px}button,select,input{font:inherit}button{cursor:pointer;background:#283347;color:white;border:1px solid #526078;border-radius:7px;padding:9px 11px}button:hover{background:#41516d}button.selected,button.active{background:#b70e2a;border-color:#f5a2b1}button:disabled{opacity:.55;cursor:default}input,select{background:#1e293b;border:1px solid #60708a;color:white;border-radius:6px;padding:7px;max-width:100%}input[type=number]{width:75px}input[type=file]{width:100%}.panel{background:#161e2b;border:1px solid #3b485c;border-radius:11px;padding:16px;margin-bottom:15px}.muted{color:#b4c1d2;font-size:13px}.warning{border-left:4px solid #e7b659;padding:10px;background:#3b3021}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.game{background:#202c3d;border:1px solid #42526a;border-radius:9px;padding:12px}.teamrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:7px 0}.teamrow strong{flex:1}.score{width:72px}.pill{display:inline-block;padding:3px 7px;border-radius:5px;background:#344258;font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:13px}.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;overflow:hidden}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 5px;border-bottom:1px solid #3c495b;text-align:left}th{color:#c7d6e8}tr.seeded{background:#263c4d}.bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}.match{background:#233045;padding:10px;margin:7px 0;border-radius:7px}.match button{display:block;width:100%;text-align:left;margin:4px 0}.inline{display:inline-block}.space{justify-content:space-between}label{font-size:14px}.note{line-height:1.5}footer{text-align:center;color:#aebccc;padding:22px}a{color:#bcd8ff}@media(max-width:600px){main{padding:10px}.panel{padding:12px}}
 .seeded td:first-child{font-weight:700}.panel .row[role=group]{margin-bottom:10px}.panel .row[role=group] button{flex:1;min-width:115px}.score-correct,.score-correct:disabled{color:#167a36!important;background:#e6f8eb!important;-webkit-text-fill-color:#167a36!important;border:2px solid #167a36!important;opacity:1!important}.score-wrong,.score-wrong:disabled{color:#b91c1c!important;background:#ffe9e9!important;-webkit-text-fill-color:#b91c1c!important;border:2px solid #b91c1c!important;opacity:1!important}.result-correct{color:#16853b;font-weight:700}.result-wrong{color:#d23b3b;font-weight:700}.standing-row-right{background:rgba(28,135,64,.17)}.standing-row-wrong{background:rgba(195,42,50,.12)}.standing-right{color:#67e895;font-weight:700}.standing-wrong{color:#ff8d93;font-weight:700}.mini-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #3c495b}.mini-row:last-child{border-bottom:0}.game h3{margin-top:0}.cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:15px 0}.cms-grid label{display:flex;flex-direction:column;gap:6px}.cms-grid label:has(input[type=checkbox]){flex-direction:row;align-items:center}.cms-grid input,.cms-grid select,.cms-grid textarea{width:100%}.cms-wide{grid-column:1/-1}.cms-grid textarea{background:#1e293b;color:white;border:1px solid #60708a;border-radius:6px;padding:9px;font:inherit}</style><style>html.tmfl-locked body> :not(#tmfl-lock-screen){display:none!important}#tmfl-lock-screen{position:fixed;inset:0;z-index:2147483647;background:#0c1017;color:white;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif}#tmfl-lock-screen[hidden]{display:none!important}html:not(.tmfl-locked) #tmfl-lock-screen{display:none!important;visibility:hidden!important;pointer-events:none!important}html.tmfl-locked #tmfl-lock-screen{visibility:visible;pointer-events:auto}.tmfl-lock-card{width:min(420px,100%);background:#171e2b;border:2px solid #a80922;border-radius:15px;padding:28px;text-align:center;box-shadow:0 15px 55px #0008}.tmfl-lock-card img{width:110px;height:110px;object-fit:contain}.tmfl-lock-card h2{font-size:25px;margin:14px 0}.tmfl-lock-card input{display:block;width:100%;padding:12px;margin:16px 0 10px;border:1px solid #6c788b;border-radius:8px;background:#0d1420;color:#fff;font:inherit}.tmfl-lock-card button{width:100%;background:#a80922;border:1px solid #f2b1bc;color:white;padding:12px;border-radius:8px;font:inherit;cursor:pointer}.tmfl-lock-card p{color:#d7dce5;font-size:13px;line-height:1.5}.tmfl-lock-error{color:#ff9aa9!important;min-height:1.5em}</style><script>if(sessionStorage.getItem('tmfl-commissioner-unlocked')!=='yes')document.documentElement.classList.add('tmfl-locked');</script><style>
-.tmfl-cup-scroll{overflow-x:auto;padding:8px 0 18px}.tmfl-cup-bracket{display:flex;align-items:stretch;gap:18px;min-width:max-content}.tmfl-cup-round{width:220px;display:flex;flex-direction:column;gap:12px}.tmfl-cup-round h4{margin:0 0 4px}.tmfl-cup-match{border:1px solid #8886;border-radius:8px;padding:8px;background:rgba(128,128,128,.06)}.tmfl-cup-match small{display:block;opacity:.7;margin-bottom:5px}.tmfl-cup-team{display:flex;align-items:center;gap:8px;min-height:29px;border-top:1px solid #8883}.tmfl-cup-seed{min-width:19px;text-align:right;opacity:.8;font-weight:700}.tmfl-cup-name{flex:1;min-width:0;font-size:13px}.tmfl-cup-score{min-width:22px;text-align:right}.tmfl-cup-team input{width:53px;min-width:53px;padding:3px}
+.tmfl-cup-scroll{overflow-x:auto;padding:8px 0 18px}.tmfl-cup-bracket{display:flex;align-items:stretch;gap:18px;min-width:max-content}.tmfl-cup-round{width:220px;display:flex;flex-direction:column;gap:12px}.tmfl-cup-round h4{margin:0 0 4px}.tmfl-cup-bracket{align-items:center}.tmfl-cup-round{justify-content:space-around;position:relative}.tmfl-cup-round .game{position:relative;border:1px solid var(--line,#ccd);border-radius:8px;padding:8px;background:var(--panel,#fff)}.tmfl-cup-round:not(:last-child) .game:after{content:'';position:absolute;right:-19px;top:50%;width:18px;border-top:1px solid #9aa3ad}.tmfl-cup-round:not(:first-child) .game:before{content:'';position:absolute;left:-19px;top:50%;width:18px;border-top:1px solid #9aa3ad}.tmfl-cup-match{border:1px solid #8886;border-radius:8px;padding:8px;background:rgba(128,128,128,.06)}.tmfl-cup-match small{display:block;opacity:.7;margin-bottom:5px}.tmfl-cup-team{display:flex;align-items:center;gap:8px;min-height:29px;border-top:1px solid #8883}.tmfl-cup-seed{min-width:19px;text-align:right;opacity:.8;font-weight:700}.tmfl-cup-name{flex:1;min-width:0;font-size:13px}.tmfl-cup-score{min-width:22px;text-align:right}.tmfl-cup-team input{width:53px;min-width:53px;padding:3px}
 /* Commissioner navigation: button-based, no native dropdown controls. */
 #tmfl-editor-nav{display:block;position:relative;z-index:2;margin:0 0 16px;padding:12px;background:#151d2a;border:1px solid #3b485c;border-radius:10px}
 #tmfl-editor-nav .tmfl-nav-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 9px}
@@ -513,14 +513,18 @@ function tmflCMSPublishingView(){
 window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),editors:Object.fromEntries(Object.keys(TMFL_CMS_CONFIG).map(key=>[key,tmflCMSData(key)])),expansionLeague:expansionLeagueData(),news:tmflNewsArticles},null,2));
 
 
-/* TMFL In-Season Cup: 34-team play-in and seeded knockout bracket. */
+/* TMFL In-Season Cup: 34-team qualifying stage and manually seeded 32-team bracket. */
 const CUP_STORE='tmfl-cup-bracket-v2';
 const CUP_TEAMS=[...TEAMS,'Argonauts','Huskies'];
 const CUP_DEFAULT_ASSIGNMENTS={"Bills":13,"Dolphins":21,"Patriots":29,"Jets":8,"Ravens":17,"Bengals":26,"Browns":20,"Steelers":33,"Texans":19,"Colts":22,"Jaguars":25,"Titans":27,"Broncos":2,"Chiefs":6,"Chargers":12,"Raiders":14,"Cowboys":9,"Giants":1,"Eagles":16,"Commanders":30,"Bears":11,"Lions":4,"Packers":7,"Vikings":31,"Falcons":24,"Panthers":3,"Saints":10,"Buccaneers":15,"Cardinals":18,"Rams":5,"49ers":28,"Seahawks":23,"Argonauts":34,"Huskies":32};
-const cupFresh=()=>({version:2,format:'34-to-32-to-16',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},published:false});
+const cupFresh=()=>({version:3,format:'34-qualifiers-32-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),published:false});
 let cupData=read(CUP_STORE,cupFresh());
-if(!cupData||cupData.version!==2||!cupData.assignments||!cupData.scores)cupData=cupFresh();
-else if(!Object.keys(cupData.assignments).length)cupData.assignments={...CUP_DEFAULT_ASSIGNMENTS};
+if(!cupData||!cupData.assignments)cupData=cupFresh();
+if(cupData.version!==3){
+ const old=cupData;
+ cupData={...cupFresh(),assignments:{...CUP_DEFAULT_ASSIGNMENTS,...(old.assignments||{})},scores:Object.fromEntries(Object.entries(old.scores||{}).filter(([id])=>['PI-1','PI-2','LC-1','LC-2'].includes(id)))};
+}
+if(!Array.isArray(cupData.slots)||cupData.slots.length!==32)cupData.slots=Array(32).fill('');
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
 const cupEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cupSetSeed(team,value){
@@ -534,14 +538,11 @@ function cupSetScore(id,side,value){
  cupData.scores[id][side]=value===''?null:Number(value);
  cupData.published=false;cupSave();render();
 }
-function cupSetOT(id,checked){
- cupData.scores[id]=cupData.scores[id]||{};cupData.scores[id].ot=!!checked;cupData.scores[id].otCount=checked?1:0;
- cupData.published=false;cupSave();render();
-}
+function cupSetOT(id,checked){cupData.scores[id]=cupData.scores[id]||{};cupData.scores[id].ot=!!checked;cupData.scores[id].otCount=checked?1:0;cupData.published=false;cupSave();render()}
 function cupSetOTCount(id,value){
- const raw=String(value||'').trim(),count=raw===''?1:Number(raw);
- if(!Number.isInteger(count)||count<2)return alert('Enter a whole number of 2 or higher. Leave blank for 1 OT.');
- cupData.scores[id]=cupData.scores[id]||{};if(!cupData.scores[id].ot)return alert('Check Overtime before entering 2+ OTs.');
+ const count=String(value||'').trim()===''?1:Number(value);
+ if(!Number.isInteger(count)||count<2)return alert('Enter a whole number of 2 or higher.');
+ cupData.scores[id]=cupData.scores[id]||{};if(!cupData.scores[id].ot)return alert('Check Overtime first.');
  cupData.scores[id].otCount=count;cupData.published=false;cupSave();render();
 }
 function cupSeed(team){return Number(cupData.assignments[team])||null}
@@ -551,85 +552,71 @@ function cupWinner(id,a,b){
  if(!a||!b||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
  return s.a>s.b?a:b;
 }
-function cupPlayInWinner(id){
- const pair=id==='PI-1'?[cupTeamAtSeed(31),cupTeamAtSeed(34)]:[cupTeamAtSeed(32),cupTeamAtSeed(33)];
- return cupWinner(id,pair[0],pair[1]);
+function cupPlayInWinner(id){const pair=id==='PI-1'?[cupTeamAtSeed(31),cupTeamAtSeed(34)]:[cupTeamAtSeed(32),cupTeamAtSeed(33)];return cupWinner(id,pair[0],pair[1])}
+function cupLoser(id,a,b){const w=cupWinner(id,a,b);return w?(w===a?b:a):''}
+function cupQualifiers(){
+ const a=cupPlayInWinner('PI-1'),b=cupPlayInWinner('PI-2');
+ const l1=cupWinner('LC-1',cupTeamAtSeed(29),cupLoser('PI-1',cupTeamAtSeed(31),cupTeamAtSeed(34)));
+ const l2=cupWinner('LC-2',cupTeamAtSeed(30),cupLoser('PI-2',cupTeamAtSeed(32),cupTeamAtSeed(33)));
+ return [...Array.from({length:28},(_,i)=>cupTeamAtSeed(i+1)).filter(Boolean),a,b,l1,l2].filter(Boolean);
 }
-function cupTeamForSeed(seed){
- if(seed===31)return cupPlayInWinner('PI-2');
- if(seed===32)return cupPlayInWinner('PI-1');
- return cupTeamAtSeed(seed);
+function cupSetSlot(index,team){
+ const duplicate=cupData.slots.some((t,i)=>i!==index&&t===team);
+ if(duplicate){alert('Each qualified team can only occupy one bracket slot.');render();return}
+ cupData.slots[index]=team;
+ cupData.scores={};cupData.published=false;cupSave();render();
 }
-const CUP_R32=Array.from({length:14},(_,i)=>({id:'R32-'+(i+1),a:5+i,b:32-i}));
-function cupR32Winner(game){return cupWinner(game.id,cupTeamForSeed(game.a),cupTeamForSeed(game.b))}
-function cupAfterR32(){
- const alive=[1,2,3,4].map(cupTeamAtSeed).filter(Boolean).map(team=>({team,seed:cupSeed(team)}));
- CUP_R32.forEach(g=>{const team=cupR32Winner(g);if(team)alive.push({team,seed:cupSeed(team)})});
- return alive.sort((x,y)=>x.seed-y.seed);
+function cupRoundGames(){
+ const rounds=[];
+ const first=Array.from({length:16},(_,i)=>({id:'R32-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
+ rounds.push(first);
+ let previous=first;
+ for(const [key,count] of [['R16',8],['QF',4],['SF',2],['FINAL',1]]){
+  const next=Array.from({length:count},(_,i)=>{
+   const left=previous[i],right=previous[previous.length-1-i];
+   const a=left?cupWinner(left.id,left.a,left.b):'',b=right?cupWinner(right.id,right.a,right.b):'';
+   return {id:key==='FINAL'?'FINAL':key+'-'+(i+1),a,b};
+  });
+  rounds.push(next);previous=next;
+ }
+ return rounds;
 }
-function cupR32IsComplete(){
- return CUP_R32.every(g=>!!cupR32Winner(g));
+function cupGameCard(id,label,a,b){
+ const s=cupData.scores[id]||{};
+ const score=side=>'<input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" value="'+(s[side]??'')+'" onchange="cupSetScore(\''+id+'\',\''+side+'\',this.value)" style="width:58px">';
+ return '<div class="game" style="min-width:190px"><strong>'+label+'</strong><div class="teamrow"><strong>'+cupEsc(a||'TBD')+'</strong>'+score('a')+'</div><div class="teamrow"><strong>'+cupEsc(b||'TBD')+'</strong>'+score('b')+'</div><label><input type="checkbox" '+(s.ot?'checked':'')+' onchange="cupSetOT(\''+id+'\',this.checked)"> Overtime</label><label style="display:inline-flex;gap:5px;margin-left:8px">OTs <input type="number" min="2" value="'+(s.ot&&s.otCount>1?s.otCount:'')+'" style="width:55px" onchange="cupSetOTCount(\''+id+'\',this.value)" '+(s.ot?'':'disabled')+'></label></div>';
 }
-function cupLastChanceGames(){
- if(!cupR32IsComplete())return [{id:'LC-1',a:null,b:null},{id:'LC-2',a:null,b:null}];
- const alive=cupAfterR32(),last=alive.slice(-4).sort((x,y)=>y.seed-x.seed);
- return [{id:'LC-1',a:last[0]||null,b:last[3]||null},{id:'LC-2',a:last[1]||null,b:last[2]||null}];
+function cupQualifyingHTML(){
+ const pi1=cupGameCard('PI-1','Play-In · 31 vs. 34',cupTeamAtSeed(31),cupTeamAtSeed(34));
+ const pi2=cupGameCard('PI-2','Play-In · 32 vs. 33',cupTeamAtSeed(32),cupTeamAtSeed(33));
+ const loser1=cupLoser('PI-1',cupTeamAtSeed(31),cupTeamAtSeed(34)),loser2=cupLoser('PI-2',cupTeamAtSeed(32),cupTeamAtSeed(33));
+ const lc1=cupGameCard('LC-1','Last Chance · 29 vs. Play-In 1 loser',cupTeamAtSeed(29),loser1);
+ const lc2=cupGameCard('LC-2','Last Chance · 30 vs. Play-In 2 loser',cupTeamAtSeed(30),loser2);
+ return '<section class="panel"><h3>Qualification Stage</h3><p>Seeds 1–28 qualify automatically. Play-In winners also qualify; each Play-In loser gets one last chance against seed 29 or 30.</p><div class="grid">'+pi1+pi2+lc1+lc2+'</div><p class="muted">The four winners/qualifiers from these games complete the 32-team field.</p></section>';
 }
-function cupRound16Teams(){
- if(!cupR32IsComplete())return [...cupAfterR32().filter(x=>x.seed<=4),...Array(12).fill(null)];
- const alive=cupAfterR32(),games=cupLastChanceGames(),lastIds=new Set(games.flatMap(g=>[g.a?.team,g.b?.team]).filter(Boolean));
- const direct=alive.filter(x=>!lastIds.has(x.team));
- const winners=games.map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))})).filter(x=>x.team);
- return [...direct,...winners].sort((x,y)=>x.seed-y.seed).concat(Array(16).fill(null)).slice(0,16);
+function cupSlotsHTML(){
+ const teams=cupQualifiers(),valid=teams.length===32&&new Set(teams).size===32;
+ if(!valid)return '<section class="panel"><h3>Main Bracket Slotting</h3><p>Finish the four qualification games first. The 32-team field will appear here when all four spots are decided.</p></section>';
+ const options=['<option value="">Choose team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
+ const slots=cupData.slots.map((team,i)=>'<label class="mini-row"><strong>Bracket slot '+(i+1)+'</strong><select aria-label="Bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select></label>').join('');
+ return '<section class="panel"><h3>Manual Bracket Placement</h3><p>Place all 32 qualified teams into the opening-round slots in the order you want. Scores advance winners through these fixed connections; they do not reseed teams.</p><p><strong>Filled slots:</strong> '+cupData.slots.filter(Boolean).length+'/32</p>'+slots+'</section>';
 }
-function cupMainGame(id,label,a,b){
- const s=cupData.scores[id]||{},teamA=a?.team||'',teamB=b?.team||'';
- const score=(side)=>'<input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" value="'+(s[side]??'')+'" onchange="cupSetScore(\''+id+'\',\''+side+'\',this.value)" style="width:58px">';
-  const count=s.ot&&s.otCount>1?s.otCount:'',otLabel=s.ot?(s.otCount>1?' ('+s.otCount+' OTs)':' (OT)'):'';
-  return '<div class="game" style="min-width:210px"><strong>'+label+'</strong><div class="teamrow"><span class="pill">'+(a?.seed??'–')+'</span><strong>'+cupEsc(teamA||'TBD')+'</strong>'+score('a')+'</div><div class="teamrow"><span class="pill">'+(b?.seed??'–')+'</span><strong>'+cupEsc(teamB||'TBD')+'</strong>'+score('b')+'</div><label><input type="checkbox" '+(s.ot?'checked':'')+' onchange="cupSetOT(\''+id+'\',this.checked)"> Overtime</label><label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px">OTs (2+)<input aria-label="'+label+' number of overtimes" type="number" min="2" step="1" placeholder="2+" value="'+count+'" style="width:68px" onchange="cupSetOTCount(\''+id+'\',this.value)" '+(s.ot?'':'disabled')+'></label>'+(otLabel?'<p class="muted">'+otLabel.trim()+'</p>':'')+(s.a!=null&&s.b!=null&&s.a===s.b?'<p class="muted">Tie — enter a decisive score to advance a team.</p>':'')+'</div>';
-}
-function cupPlayInCard(id,label,aSeed,bSeed){
- const a=cupTeamAtSeed(aSeed),b=cupTeamAtSeed(bSeed);
- return cupMainGame(id,label,{team:a,seed:aSeed},{team:b,seed:bSeed});
-}
-function cupRoundCards(){
- const r16=cupRound16Teams(),r16Games=Array.from({length:8},(_,i)=>({id:'R16-'+(i+1),a:r16[i]||null,b:r16[r16.length-1-i]||null}));
- const r16W=r16Games.map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))}));
- const qfGames=Array.from({length:4},(_,i)=>({id:'QF-'+(i+1),a:r16W[i]||null,b:r16W[7-i]||null}));
- const qfW=qfGames.map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))}));
- const sfGames=[{id:'SF-1',a:qfW[0],b:qfW[3]},{id:'SF-2',a:qfW[1],b:qfW[2]}];
- const sfW=sfGames.map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))}));
- return {r16Games,qfGames,sfGames,final:{id:'FINAL',a:sfW[0],b:sfW[1]}};
-}
-function cupBracketHTML(editable){
- const alive=cupAfterR32(),last=cupLastChanceGames(),rounds=cupRoundCards();
- const r32=CUP_R32.map(g=>cupMainGame(g.id,'Seed '+g.a+' vs. '+g.b,{team:cupTeamForSeed(g.a),seed:g.a},{team:cupTeamForSeed(g.b),seed:g.b})).join('');
- const lc=last.map(g=>cupMainGame(g.id,'Last chance · '+g.id,g.a,g.b)).join('');
- const r16=rounds.r16Games.map((g,i)=>cupMainGame(g.id,'Round of 16 · Game '+(i+1),g.a,g.b)).join('');
- const qf=rounds.qfGames.map((g,i)=>cupMainGame(g.id,'Quarterfinal · Game '+(i+1),g.a,g.b)).join('');
- const sf=rounds.sfGames.map((g,i)=>cupMainGame(g.id,'Semifinal · Game '+(i+1),g.a,g.b)).join('');
- const fin=cupMainGame('FINAL','ISC Championship',rounds.final.a,rounds.final.b);
- return '<section class="panel"><h3>Expansion Play-In · Seeds 31–34</h3><div class="grid">'+cupPlayInCard('PI-1','Play-In 1',31,34)+cupPlayInCard('PI-2','Play-In 2',32,33)+'</div><p class="muted">Winners take seeds 31 and 32 in the Round of 32.</p></section>'+
- '<section class="panel"><h3>Round of 32</h3><p class="muted">Seeds 1–4 have byes. Seeds 5–32 play using the 5 vs. 32, 6 vs. 31 pattern.</p><div class="grid">'+r32+'</div></section>'+
- '<section class="panel"><h3>Last-Chance Round</h3><p class="muted">The four lowest seeds still alive after the Round of 32 play two games. The two winners claim the final two Round-of-16 spots; the other 14 teams advance automatically.</p><div class="grid">'+lc+'</div><p class="muted">'+alive.length+' teams currently remain after the Round of 32.</p></section>'+
- '<section class="panel"><h3>Round of 16</h3><div class="grid">'+r16+'</div></section>'+
- '<section class="panel"><h3>Quarterfinals</h3><div class="grid">'+qf+'</div></section>'+
- '<section class="panel"><h3>Semifinals</h3><div class="grid">'+sf+'</div></section>'+
- '<section class="panel"><h3>Championship</h3><div class="grid">'+fin+'</div></section>';
+function cupBracketHTML(){
+ const rounds=cupRoundGames(),labels=['Round of 32','Round of 16','Quarterfinals','Semifinals','Championship'];
+ return '<section class="panel"><h3>Connected Main Bracket</h3><div class="tmfl-cup-scroll"><div class="tmfl-cup-bracket">'+rounds.map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+round.map((g,i)=>cupGameCard(g.id,(r===4?'Final':labels[r]+' · Game '+(i+1)),g.a,g.b)).join('')+'</div>').join('')+'</div></div></section>';
 }
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
  const assigned=CUP_TEAMS.filter(t=>cupSeed(t)).length,unique=new Set(CUP_TEAMS.map(cupSeed).filter(Boolean)).size;
- return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Assign all 34 teams a unique seed. Use your wheel for seeds 31–34. Scores automatically determine winners and populate the next round.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="document.getElementById(\'tmfl-gh-publish\').click()">Open ISC Publisher</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">Use Publishing Center → League → ISC Bracket &amp; Results to publish the official bracket and scores directly to the Fan Portal.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupBracketHTML(true);
+ return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Set the 34 seeds, enter qualification scores, then manually place the 32 qualifiers into the opening bracket. Winners advance through connected slots without automatic reseeding.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="document.getElementById(\'tmfl-gh-publish\').click()">Open ISC Publisher</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">Use Publishing Center → League → ISC Bracket &amp; Results to publish the official bracket and scores to the Fan Portal.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupQualifyingHTML()+cupSlotsHTML()+cupBracketHTML();
 }
 function cupResetScores(){if(!confirm('Clear every In-Season Cup score?'))return;cupData.scores={};cupData.published=false;cupSave();render()}
 function cupExport(){
  const seeds=CUP_TEAMS.map(cupSeed);
  if(seeds.some(x=>!x)||new Set(seeds).size!==34){alert('Assign every team a unique seed from 1 to 34 first.');return}
- const feed={version:2,format:'34-to-32-to-16',assignments:cupData.assignments,scores:cupData.scores,published:true,updatedAt:new Date().toISOString()};
+ const feed={version:3,format:'34-qualifiers-32-bracket',assignments:cupData.assignments,scores:cupData.scores,slots:cupData.slots,published:true,updatedAt:new Date().toISOString()};
  download('tmfl-in-season-cup.json',JSON.stringify(feed,null,2));
 }
-
 function render(){try{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.getElementById('app').innerHTML=({home:homeView,games:gamesView,standings:standingsView,accuracy:accuracyView,recaps:recapsView,history:historyView,rules:rulesView,"tmsn-editor":tmsnEditorView,"tmsn-entertainment-editor":tmsnEntertainmentEditorView,"fan-features":fanFeaturesView,"news-editor":tmflNewsEditorView,"standings-notes-editor":()=>tmflCMSView("standings-notes-editor"),"standings-legend-editor":()=>tmflCMSView("standings-legend-editor"),"hof-editor":()=>tmflCMSView("hof-editor"),"team-profile-editor":()=>tmflCMSView("team-profile-editor"),"ir-suspensions-editor":()=>tmflCMSView("ir-suspensions-editor"),"notification-editor":()=>tmflCMSView("notification-editor"),"poll-editor":()=>tmflCMSView("poll-editor"),"news-plus-editor":()=>tmflCMSView("news-plus-editor"),"awards-editor":()=>tmflCMSView("awards-editor"),"playoff-manager":()=>tmflCMSView("playoff-manager"),"engagement-editor":()=>tmflCMSView("engagement-editor"),"publishing-center":()=>tmflCMSView("publishing-center"),"cup-editor":cupEditorView,"roster-editor":rosterEditorView,"draft-central":draftEditorView,"expansion-draft-editor":()=>tmflCMSView("expansion-draft-editor"),"rookie-announcement-editor":()=>tmflCMSView("rookie-announcement-editor"),"expansion-announcement-editor":()=>tmflCMSView("expansion-announcement-editor"),"expansion-league-editor":expansionLeagueEditorView,schedule:scheduleView,admin:adminView,"history-editor":historyEditorView,"final-standings":finalStandingsView,picture:playoffPictureView,playoffs:playoffsView,"playoff-results":playoffResultsView,brackets:bracketsView}[tab])()}catch(error){console.error('TMFL screen render failed for',tab,error);const app=document.getElementById('app');if(app){const panel=document.createElement('div');panel.className='panel';const title=document.createElement('h2');title.textContent='This screen encountered an error';const detail=document.createElement('p');detail.textContent='Page: '+tab+' — '+(error&&error.message?error.message:String(error));panel.append(title,detail);app.replaceChildren(panel)}}}
 
 // Dashboard and information pages use official results for facts, never unsubmitted fan picks.
@@ -1183,7 +1170,7 @@ function collect(){
  if(typeof tab!=='undefined'&&tab==='schedule'&&typeof captureSchedule==='function')captureSchedule();
  const conflict=tmflPrimetimeConflict();if(conflict)throw Error(conflict);
  const cms={};for(const key of Object.keys(TMFL_CMS_CONFIG)){const rows=tmflCMSData(key);cms[key]=rows.filter(x=>x).map(x=>({...x,published:true}))}
- const cup={version:2,format:'34-to-32-to-16',assignments:{...cupData.assignments},scores:JSON.parse(JSON.stringify(cupData.scores||{})),published:true,updatedAt:new Date().toISOString()};
+ const cup={version:3,format:'34-qualifiers-32-bracket',assignments:{...cupData.assignments},scores:JSON.parse(JSON.stringify(cupData.scores||{})),slots:[...cupData.slots],published:true,updatedAt:new Date().toISOString()};
  const news=tmflNewsArticles.filter(x=>x).map(x=>({...x,published:true}));
  const results=Object.fromEntries(Object.entries(official||{}).filter(([id,v])=>/^W\d{2}G\d{2}$/.test(id)&&v&&Number.isInteger(Number(v.a))&&Number.isInteger(Number(v.h))));
  const local={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('tmfl-')&&!/prediction|bracket|token|last-published/i.test(key)){try{local[key]=JSON.parse(localStorage.getItem(key))}catch{}}}
@@ -1217,7 +1204,7 @@ async function publish(kind){if(busy)return;busy=true;token=input.value.trim()||
   }],['tmfl-fan-features.json',()=>({...d.fanFeatures,gotwFormURL:d.gotwFormURL})]);
   for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);if(Object.keys(d.cup.assignments||{}).length===34&&new Set(Object.values(d.cup.assignments).map(Number)).size===34)writes.push(['tmfl-in-season-cup.json',()=>d.cup]);
   break;
- case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
+ case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');if(!Array.isArray(d.cup.slots)||d.cup.slots.length!==32||d.cup.slots.some(x=>!x)||new Set(d.cup.slots).size!==32)throw Error('Complete all 32 manual bracket slots before publishing.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
  case 'expansion-league':writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);break;
  case 'standings-notes':writes.push(cmsFile('standings-notes-editor'));break;
  case 'standings-legend':writes.push(cmsFile('standings-legend-editor'));break;
