@@ -1,15 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TMFL Commissioner</title><meta name="theme-color" content="#a80922"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TMFL Commish"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./tmfl-512.png"><link rel="apple-touch-icon" href="./tmfl-512.png"><style>
 :root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#f6f6f7;background:#0c1017}*{box-sizing:border-box}body{margin:0}header{background:#a80922;border-bottom:3px solid #fff;padding:20px max(18px,calc((100vw - 1160px)/2))}h1{margin:0;font-size:clamp(26px,4vw,42px)}h2{margin:8px 0 12px}h3{margin:10px 0}main{max-width:1160px;margin:auto;padding:18px}nav,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav{margin-bottom:16px}button,select,input{font:inherit}button{cursor:pointer;background:#283347;color:white;border:1px solid #526078;border-radius:7px;padding:9px 11px}button:hover{background:#41516d}button.selected,button.active{background:#b70e2a;border-color:#f5a2b1}button:disabled{opacity:.55;cursor:default}input,select{background:#1e293b;border:1px solid #60708a;color:white;border-radius:6px;padding:7px;max-width:100%}input[type=number]{width:75px}input[type=file]{width:100%}.panel{background:#161e2b;border:1px solid #3b485c;border-radius:11px;padding:16px;margin-bottom:15px}.muted{color:#b4c1d2;font-size:13px}.warning{border-left:4px solid #e7b659;padding:10px;background:#3b3021}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.game{background:#202c3d;border:1px solid #42526a;border-radius:9px;padding:12px}.teamrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:7px 0}.teamrow strong{flex:1}.score{width:72px}.pill{display:inline-block;padding:3px 7px;border-radius:5px;background:#344258;font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:13px}.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;overflow:hidden}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 5px;border-bottom:1px solid #3c495b;text-align:left}th{color:#c7d6e8}tr.seeded{background:#263c4d}.bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}.match{background:#233045;padding:10px;margin:7px 0;border-radius:7px}.match button{display:block;width:100%;text-align:left;margin:4px 0}.inline{display:inline-block}.space{justify-content:space-between}label{font-size:14px}.note{line-height:1.5}footer{text-align:center;color:#aebccc;padding:22px}a{color:#bcd8ff}@media(max-width:600px){main{padding:10px}.panel{padding:12px}}
 .seeded td:first-child{font-weight:700}.panel .row[role=group]{margin-bottom:10px}.panel .row[role=group] button{flex:1;min-width:115px}.score-correct,.score-correct:disabled{color:#167a36!important;background:#e6f8eb!important;-webkit-text-fill-color:#167a36!important;border:2px solid #167a36!important;opacity:1!important}.score-wrong,.score-wrong:disabled{color:#b91c1c!important;background:#ffe9e9!important;-webkit-text-fill-color:#b91c1c!important;border:2px solid #b91c1c!important;opacity:1!important}.result-correct{color:#16853b;font-weight:700}.result-wrong{color:#d23b3b;font-weight:700}.standing-row-right{background:rgba(28,135,64,.17)}.standing-row-wrong{background:rgba(195,42,50,.12)}.standing-right{color:#67e895;font-weight:700}.standing-wrong{color:#ff8d93;font-weight:700}.mini-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #3c495b}.mini-row:last-child{border-bottom:0}.game h3{margin-top:0}.cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:15px 0}.cms-grid label{display:flex;flex-direction:column;gap:6px}.cms-grid label:has(input[type=checkbox]){flex-direction:row;align-items:center}.cms-grid input,.cms-grid select,.cms-grid textarea{width:100%}.cms-wide{grid-column:1/-1}.cms-grid textarea{background:#1e293b;color:white;border:1px solid #60708a;border-radius:6px;padding:9px;font:inherit}</style><style>html.tmfl-locked body> :not(#tmfl-lock-screen){display:none!important}#tmfl-lock-screen{position:fixed;inset:0;z-index:2147483647;background:#0c1017;color:white;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif}#tmfl-lock-screen[hidden]{display:none!important}html:not(.tmfl-locked) #tmfl-lock-screen{display:none!important;visibility:hidden!important;pointer-events:none!important}html.tmfl-locked #tmfl-lock-screen{visibility:visible;pointer-events:auto}.tmfl-lock-card{width:min(420px,100%);background:#171e2b;border:2px solid #a80922;border-radius:15px;padding:28px;text-align:center;box-shadow:0 15px 55px #0008}.tmfl-lock-card img{width:110px;height:110px;object-fit:contain}.tmfl-lock-card h2{font-size:25px;margin:14px 0}.tmfl-lock-card input{display:block;width:100%;padding:12px;margin:16px 0 10px;border:1px solid #6c788b;border-radius:8px;background:#0d1420;color:#fff;font:inherit}.tmfl-lock-card button{width:100%;background:#a80922;border:1px solid #f2b1bc;color:white;padding:12px;border-radius:8px;font:inherit;cursor:pointer}.tmfl-lock-card p{color:#d7dce5;font-size:13px;line-height:1.5}.tmfl-lock-error{color:#ff9aa9!important;min-height:1.5em}</style><script>if(sessionStorage.getItem('tmfl-commissioner-unlocked')!=='yes')document.documentElement.classList.add('tmfl-locked');</script><style>
-.tmfl-cup-scroll{overflow-x:auto;padding:8px 0 18px}.tmfl-cup-bracket{display:flex;align-items:stretch;gap:18px;min-width:max-content}.tmfl-cup-round{width:220px;display:flex;flex-direction:column;gap:12px}.tmfl-cup-round h4{margin:0 0 4px}.tmfl-cup-bracket{align-items:center}.tmfl-cup-round{justify-content:space-around;position:relative}.tmfl-cup-round .game{position:relative;border:1px solid var(--line,#ccd);border-radius:8px;padding:8px;background:var(--panel,#fff)}.tmfl-cup-round:not(:last-child) .game:after{content:'';position:absolute;right:-19px;top:50%;width:18px;border-top:1px solid #9aa3ad}.tmfl-cup-round:not(:first-child) .game:before{content:'';position:absolute;left:-19px;top:50%;width:18px;border-top:1px solid #9aa3ad}.tmfl-cup-match{border:1px solid #8886;border-radius:8px;padding:8px;background:rgba(128,128,128,.06)}.tmfl-cup-match small{display:block;opacity:.7;margin-bottom:5px}.tmfl-cup-team{display:flex;align-items:center;gap:8px;min-height:29px;border-top:1px solid #8883}.tmfl-cup-seed{min-width:19px;text-align:right;opacity:.8;font-weight:700}.tmfl-cup-name{flex:1;min-width:0;font-size:13px}.tmfl-cup-score{min-width:22px;text-align:right}.tmfl-cup-team input{width:53px;min-width:53px;padding:3px}
-/* Commissioner navigation: button-based, no native dropdown controls. */
-#tmfl-editor-nav{display:block;position:relative;z-index:2;margin:0 0 16px;padding:12px;background:#151d2a;border:1px solid #3b485c;border-radius:10px}
-#tmfl-editor-nav .tmfl-nav-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 9px}
-#tmfl-editor-nav .tmfl-nav-row:last-child{margin-bottom:0}
-#tmfl-editor-nav .tmfl-nav-label{font-size:12px;font-weight:700;color:#b4c1d2;min-width:68px}
-#tmfl-editor-nav button{min-height:38px;touch-action:manipulation}
-#tmfl-editor-nav button[aria-pressed="true"]{background:#b70e2a;border-color:#f5a2b1;box-shadow:0 0 0 1px #f5a2b1}
-</style><style>
+.tmfl-cup-scroll{overflow-x:auto;padding:8px 0 18px}.tmfl-cup-mirror{display:grid;grid-template-columns:minmax(760px,1fr) 220px minmax(760px,1fr);gap:14px;align-items:center;min-width:1760px}.tmfl-cup-half{display:grid;grid-template-columns:repeat(4,minmax(175px,1fr));gap:12px;align-items:center}.tmfl-cup-round{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-height:700px}.tmfl-cup-round h4{text-align:center;margin:0 0 6px}.tmfl-cup-round .game{position:relative;min-width:170px}.tmfl-cup-half.left .tmfl-cup-round:not(:last-child) .game:after{content:'';position:absolute;right:-13px;top:50%;width:13px;border-top:1px solid #9aa3ad}.tmfl-cup-half.right .tmfl-cup-round:not(:first-child) .game:before{content:'';position:absolute;left:-13px;top:50%;width:13px;border-top:1px solid #9aa3ad}.tmfl-cup-center{display:flex;flex-direction:column;justify-content:center;gap:12px}.tmfl-cup-center .game{min-width:200px}</style><style>
 #tmfl-editor-nav{position:relative!important;z-index:2147483000!important;pointer-events:auto!important}
 #tmfl-editor-nav .tmfl-nav-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 9px}
 #tmfl-editor-nav .tmfl-nav-row:last-child{margin-bottom:0}
@@ -536,6 +528,7 @@ function cupSetSeed(team,value){
 function cupSetScore(id,side,value){
  cupData.scores[id]=cupData.scores[id]||{};
  cupData.scores[id][side]=value===''?null:Number(value);
+ const rounds=['R32','R16','QF','SF','FINAL'];const at=rounds.findIndex(k=>id.startsWith(k+'-')||id===k);if(at>=0){const next=rounds[at+1];if(next){for(const key of Object.keys(cupData.scores))if(key.startsWith(next+'-')||key===next)delete cupData.scores[key];for(let n=at+2;n<rounds.length;n++)for(const key of Object.keys(cupData.scores))if(key.startsWith(rounds[n]+'-')||key===rounds[n])delete cupData.scores[key];}}
  cupData.published=false;cupSave();render();
 }
 function cupSetOT(id,checked){cupData.scores[id]=cupData.scores[id]||{};cupData.scores[id].ot=!!checked;cupData.scores[id].otCount=checked?1:0;cupData.published=false;cupSave();render()}
@@ -549,7 +542,7 @@ function cupSeed(team){return Number(cupData.assignments[team])||null}
 function cupTeamAtSeed(seed){return CUP_TEAMS.find(t=>cupSeed(t)===seed)||''}
 function cupWinner(id,a,b){
  const s=cupData.scores[id]||{};
- if(!a||!b||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
+ if(!a||!b||typeof s.a!=='number'||typeof s.b!=='number'||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
  return s.a>s.b?a:b;
 }
 function cupPlayInWinner(id){const pair=id==='PI-1'?[cupTeamAtSeed(31),cupTeamAtSeed(34)]:[cupTeamAtSeed(32),cupTeamAtSeed(33)];return cupWinner(id,pair[0],pair[1])}
@@ -569,14 +562,12 @@ function cupSetSlot(index,team){
 }
 function cupRoundGames(){
  const rounds=[];
- const first=Array.from({length:16},(_,i)=>({id:'R32-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
- rounds.push(first);
- let previous=first;
+ let previous=Array.from({length:16},(_,i)=>({id:'R32-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
+ rounds.push(previous);
  for(const [key,count] of [['R16',8],['QF',4],['SF',2],['FINAL',1]]){
   const next=Array.from({length:count},(_,i)=>{
-   const left=previous[i],right=previous[previous.length-1-i];
-   const a=left?cupWinner(left.id,left.a,left.b):'',b=right?cupWinner(right.id,right.a,right.b):'';
-   return {id:key==='FINAL'?'FINAL':key+'-'+(i+1),a,b};
+   const left=previous[i*2],right=previous[i*2+1];
+   return {id:key==='FINAL'?'FINAL':key+'-'+(i+1),a:left?cupWinner(left.id,left.a,left.b):'',b:right?cupWinner(right.id,right.a,right.b):''};
   });
   rounds.push(next);previous=next;
  }
@@ -604,7 +595,11 @@ function cupSlotsHTML(){
 }
 function cupBracketHTML(){
  const rounds=cupRoundGames(),labels=['Round of 32','Round of 16','Quarterfinals','Semifinals','Championship'];
- return '<section class="panel"><h3>Connected Main Bracket</h3><div class="tmfl-cup-scroll"><div class="tmfl-cup-bracket">'+rounds.map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+round.map((g,i)=>cupGameCard(g.id,(r===4?'Final':labels[r]+' · Game '+(i+1)),g.a,g.b)).join('')+'</div>').join('')+'</div></div></section>';
+ const side=(indices,reverse)=>'<div class="tmfl-cup-half '+(reverse?'right':'left')+'">'+rounds.slice(0,4).map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+indices[r].map(i=>{const g=round[i];return cupGameCard(g.id,labels[r]+' · Game '+(i+1),g.a,g.b)}).join('')+'</div>').join('')+'</div>';
+ const left=side([[0,1,2,3,4,5,6,7],[0,1,2,3],[0,1],[0]],false);
+ const right=side([[15,14,13,12,11,10,9,8],[7,6,5,4],[3,2],[1]],true);
+ const final=rounds[4][0];
+ return '<section class="panel"><h3>Connected Main Bracket</h3><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
 }
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
