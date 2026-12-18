@@ -554,15 +554,20 @@ function cupAfterR32(){
  CUP_R32.forEach(g=>{const team=cupR32Winner(g);if(team)alive.push({team,seed:cupSeed(team)})});
  return alive.sort((x,y)=>x.seed-y.seed);
 }
+function cupR32IsComplete(){
+ return CUP_R32.every(g=>!!cupR32Winner(g));
+}
 function cupLastChanceGames(){
+ if(!cupR32IsComplete())return [{id:'LC-1',a:null,b:null},{id:'LC-2',a:null,b:null}];
  const alive=cupAfterR32(),last=alive.slice(-4).sort((x,y)=>y.seed-x.seed);
  return [{id:'LC-1',a:last[0]||null,b:last[3]||null},{id:'LC-2',a:last[1]||null,b:last[2]||null}];
 }
 function cupRound16Teams(){
- const alive=cupAfterR32(),lastIds=new Set(cupLastChanceGames().flatMap(g=>[g.a?.team,g.b?.team]).filter(Boolean));
+ if(!cupR32IsComplete())return [...cupAfterR32().filter(x=>x.seed<=4),...Array(12).fill(null)];
+ const alive=cupAfterR32(),games=cupLastChanceGames(),lastIds=new Set(games.flatMap(g=>[g.a?.team,g.b?.team]).filter(Boolean));
  const direct=alive.filter(x=>!lastIds.has(x.team));
- const winners=cupLastChanceGames().map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))})).filter(x=>x.team);
- return [...direct,...winners].sort((x,y)=>x.seed-y.seed);
+ const winners=games.map(g=>({team:cupWinner(g.id,g.a?.team||'',g.b?.team||''),seed:cupSeed(cupWinner(g.id,g.a?.team||'',g.b?.team||''))})).filter(x=>x.team);
+ return [...direct,...winners].sort((x,y)=>x.seed-y.seed).concat(Array(16).fill(null)).slice(0,16);
 }
 function cupMainGame(id,label,a,b){
  const s=cupData.scores[id]||{},teamA=a?.team||'',teamB=b?.team||'';
