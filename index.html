@@ -513,14 +513,16 @@ window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSO
 const CUP_STORE='tmfl-cup-bracket-v2';
 const CUP_TEAMS=[...TEAMS,'Argonauts','Huskies'];
 const CUP_DEFAULT_ASSIGNMENTS={"Bills":13,"Dolphins":21,"Patriots":29,"Jets":8,"Ravens":17,"Bengals":26,"Browns":20,"Steelers":33,"Texans":19,"Colts":22,"Jaguars":25,"Titans":27,"Broncos":2,"Chiefs":6,"Chargers":12,"Raiders":14,"Cowboys":9,"Giants":1,"Eagles":16,"Commanders":30,"Bears":11,"Lions":4,"Packers":7,"Vikings":31,"Falcons":24,"Panthers":3,"Saints":10,"Buccaneers":15,"Cardinals":18,"Rams":5,"49ers":28,"Seahawks":23,"Argonauts":34,"Huskies":32};
-const cupFresh=()=>({version:3,format:'34-qualifiers-32-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),published:false});
+const cupFresh=()=>({version:4,format:'manual-whiteboard-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),roundSlots:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},published:false});
 let cupData=read(CUP_STORE,cupFresh());
 if(!cupData||!cupData.assignments)cupData=cupFresh();
-if(cupData.version!==3){
+if(cupData.version!==4){
  const old=cupData;
- cupData={...cupFresh(),assignments:{...CUP_DEFAULT_ASSIGNMENTS,...(old.assignments||{})},scores:Object.fromEntries(Object.entries(old.scores||{}).filter(([id])=>['PI-1','PI-2','LC-1','LC-2'].includes(id)))};
+ cupData={...cupFresh(),assignments:{...CUP_DEFAULT_ASSIGNMENTS,...(old.assignments||{})},scores:old.scores||{},slots:Array.isArray(old.slots)&&old.slots.length===32?old.slots:Array(32).fill('')};
 }
 if(!Array.isArray(cupData.slots)||cupData.slots.length!==32)cupData.slots=Array(32).fill('');
+if(!cupData.roundSlots)cupData.roundSlots=cupFresh().roundSlots;
+for(const [k,n] of Object.entries({R16:16,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlots[k])||cupData.roundSlots[k].length!==n)cupData.roundSlots[k]=Array(n).fill('');
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
 const cupEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cupSetSeed(team,value){
@@ -532,7 +534,7 @@ function cupSetSeed(team,value){
 function cupSetScore(id,side,value){
  cupData.scores[id]=cupData.scores[id]||{};
  cupData.scores[id][side]=value===''?null:Number(value);
- const rounds=['R32','R16','QF','SF','FINAL'];const at=rounds.findIndex(k=>id.startsWith(k+'-')||id===k);if(at>=0){const next=rounds[at+1];if(next){for(const key of Object.keys(cupData.scores))if(key.startsWith(next+'-')||key===next)delete cupData.scores[key];for(let n=at+2;n<rounds.length;n++)for(const key of Object.keys(cupData.scores))if(key.startsWith(rounds[n]+'-')||key===rounds[n])delete cupData.scores[key];}}
+
  cupData.published=false;cupSave();render();
 }
 function cupSetOT(id,checked){cupData.scores[id]=cupData.scores[id]||{};cupData.scores[id].ot=!!checked;cupData.scores[id].otCount=checked?1:0;cupData.published=false;cupSave();render()}
@@ -578,18 +580,21 @@ function cupSetSlotSeed(index,value){
  if(seed===null)delete cupData.assignments[team];else cupData.assignments[team]=seed;
  cupData.published=false;cupSave();render();
 }
-function cupRoundGames(){
- const rounds=[];
- let previous=Array.from({length:16},(_,i)=>({id:'R28-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
- rounds.push(previous);
- for(const [key,count] of [['R16',8],['R8',4],['QF',2],['SF',2],['FINAL',1]]){
-  const next=Array.from({length:count},(_,i)=>{
-   const left=previous[i*2],right=previous[i*2+1];
-   return {id:key==='FINAL'?'FINAL':key+'-'+(i+1),a:left?cupWinner(left.id,left.a,left.b):'',b:right?cupWinner(right.id,right.a,right.b):''};
-  });
-  rounds.push(next);previous=next;
+function cupManualGameCard(round,index,id,label){
+ const teams=['<option value="">Select team…</option>','<option value="__BYE__">BYE</option>',...CUP_TEAMS.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
+ const slots=round==='R28'?cupData.slots:cupData.roundSlots[round],score=cupData.scores[id]||{};
+ const line=side=>{const n=index*2+(side==='b'?1:0),team=slots[n]||'';
+  const change=round==='R28'?'cupSetSlot('+n+',this.value)':"cupSetRoundSlot('"+round+"',"+n+",this.value)";
+  return '<div class="teamrow"><select aria-label="'+label+' '+side+' team" onchange="'+change+'">'+teams.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+id+'\',\''+side+'\',this.value)"></div>';};
+ return '<div class="game" style="min-width:210px"><strong>'+label+'</strong>'+line('a')+line('b')+'<label><input type="checkbox" '+(score.ot?'checked':'')+' onchange="cupSetOT(\''+id+'\',this.checked)"> Overtime</label></div>';
+}
+function cupSetRoundSlot(round,index,team){
+ const slots=cupData.roundSlots[round]||[];
+ if(team&&team!=='__BYE__'){
+  const duplicate=cupData.slots.includes(team)||Object.entries(cupData.roundSlots).some(([k,a])=>a.some((t,i)=>!(k===round&&i===index)&&t===team));
+  if(duplicate){alert('That team is already placed in another bracket slot.');render();return;}
  }
- return rounds;
+ slots[index]=team;cupData.roundSlots[round]=slots;cupData.published=false;cupSave();render();
 }
 function cupGameCard(id,label,a,b){
  const s=cupData.scores[id]||{};
@@ -631,14 +636,13 @@ function cupBracketEntryCard(g,index,label){
  return '<div class="game tmfl-cup-select-game"><strong>'+label+'</strong>'+line(index*2,'a')+line(index*2+1,'b')+'</div>';
 }
 function cupBracketHTML(){
- const rounds=cupRoundGames(),labels=['Round of 28','Round of 16','Round of 8','Quarterfinals','Semifinals','Final'];
- const piLeft='<div class="tmfl-cup-entry-game"><div class="tmfl-cup-entry-game-title">Bottom-left · Play-In path</div>'+cupGameCard('PI-1','Play-In · Seed 31 vs. 34',cupTeamAtSeed(31),cupTeamAtSeed(34))+cupGameCard('LC-1','Last Chance · Seed 29 vs. PI-1 loser',cupTeamAtSeed(29),cupLoser('PI-1',cupTeamAtSeed(31),cupTeamAtSeed(34)))+'</div>';
- const piRight='<div class="tmfl-cup-entry-game"><div class="tmfl-cup-entry-game-title">Bottom-right · Play-In path</div>'+cupGameCard('PI-2','Play-In · Seed 32 vs. 33',cupTeamAtSeed(32),cupTeamAtSeed(33))+cupGameCard('LC-2','Last Chance · Seed 30 vs. PI-2 loser',cupTeamAtSeed(30),cupLoser('PI-2',cupTeamAtSeed(32),cupTeamAtSeed(33)))+'</div>';
- const side=(indices,reverse,playin)=>'<div class="tmfl-cup-half '+(reverse?'right':'left')+'">'+rounds.slice(0,5).map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+indices[r].map(i=>{const g=round[i];return r===0?cupBracketEntryCard(g,i,labels[r]+' · Game '+(i+1)):cupGameCard(g.id,labels[r]+' · Game '+(i+1),g.a,g.b)}).join('')+'</div>').join('')+playin+'</div>';
- const left=side([[0,1,2,3,4,5,6,7],[0,1,2,3],[0,1],[0],[0]],false,piLeft);
- const right=side([[15,14,13,12,11,10,9,8],[7,6,5,4],[3,2],[1],[1]],true,piRight);
- const final=rounds[5][0];
- return '<section class="panel"><h3>TMFL In-Season Cup — Official Bracket</h3><p>Follow the whiteboard layout. The Play-In and Last Chance games sit in the two bottom corners. Seed 31 plays 34 and seed 32 plays 33; each Play-In loser faces seed 29 or 30 in Last Chance. Enter scores in each matchup. Winners advance only along their assigned bracket paths; no automatic reseeding.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
+ const gameList=(round,count,prefix,title)=>'<div class="tmfl-cup-round"><h4>'+title+'</h4>'+Array.from({length:count},(_,i)=>cupManualGameCard(round,i,prefix+'-'+(i+1),title+' · Game '+(i+1))).join('')+'</div>';
+ const piLeft='<div class="tmfl-cup-entry-game"><h4>Bottom-left · Play-In</h4>'+cupManualGameCard('PI1',0,'PI-1','Play-In · Game 1')+cupManualGameCard('LC1',0,'LC-1','Last Chance · Game 1')+'</div>';
+ const piRight='<div class="tmfl-cup-entry-game"><h4>Bottom-right · Play-In</h4>'+cupManualGameCard('PI2',0,'PI-2','Play-In · Game 2')+cupManualGameCard('LC2',0,'LC-2','Last Chance · Game 2')+'</div>';
+ const left='<div class="tmfl-cup-half left">'+gameList('R28',16,'R28','Round of 28')+gameList('R16',8,'R16','Round of 16')+gameList('R8',4,'R8','Round of 8')+gameList('QF',2,'QF','Quarterfinals')+gameList('SF',2,'SF','Semifinals')+piLeft+'</div>';
+ const right='<div class="tmfl-cup-half right">'+piRight+'</div>';
+ const final=cupManualGameCard('FINAL',0,'FINAL','Cup Final');
+ return '<section class="panel"><h3>TMFL In-Season Cup — Manual Bracket</h3><p>Choose each team in every round yourself. Entering a score never moves a team. To advance a winner, select that team manually in the next-round matchup. The bottom corners contain the two Play-In and Last Chance paths.</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+final+'</div>'+right+'</div></div></section>';
 }
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
