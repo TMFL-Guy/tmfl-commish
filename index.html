@@ -590,7 +590,7 @@ function cupManualGameCard(round,index,id,label){
 function cupSetRoundSlot(round,index,team){
  const slots=cupData.roundSlots[round]||[];
  if(team&&team!=='__BYE__'){
-  const duplicate=cupData.slots.includes(team)||Object.entries(cupData.roundSlots).some(([k,a])=>a.some((t,i)=>!(k===round&&i===index)&&t===team));
+  const duplicate=slots.some((t,i)=>i!==index&&t===team);
   if(duplicate){alert('That team is already placed in another bracket slot.');render();return;}
  }
  slots[index]=team;cupData.roundSlots[round]=slots;cupData.published=false;cupSave();render();
