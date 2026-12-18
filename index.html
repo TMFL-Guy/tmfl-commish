@@ -593,10 +593,12 @@ function cupSlotsHTML(){
  const options=['<option value="">Select team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
  const slotLine=(team,i)=>{
   const seed=team?cupSeed(team):'';
-  return '<div class="tmfl-cup-entry-line"><select class="tmfl-cup-team-select" aria-label="Team for bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><select class="tmfl-cup-seed-select" aria-label="Seed for bracket slot '+(i+1)+'" disabled><option value="">Seed</option>'+(seed?'<option selected value="'+seed+'">Seed '+seed+'</option>':'')+'</select></div>';
+  const gameId='R32-'+(Math.floor(i/2)+1),side=i%2===0?'a':'b',score=cupData.scores[gameId]||{};
+  const seedOptions=seed?'<option selected value="'+seed+'">'+seed+'</option>':'<option value="">—</option>';
+  return '<div class="tmfl-cup-entry-line"><select class="tmfl-cup-seed-select" aria-label="Seed for bracket slot '+(i+1)+'" disabled>'+seedOptions+'</select><select class="tmfl-cup-team-select" aria-label="Team for bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select><input class="tmfl-cup-score-input" type="number" min="0" max="999" aria-label="Score for '+cupEsc(team||'team in slot '+(i+1))+'" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+gameId+'\',\''+side+'\',this.value)"></div>';
  };
  const games=Array.from({length:16},(_,g)=>'<div class="tmfl-cup-entry-game"><div class="tmfl-cup-entry-game-title">Game '+(g+1)+'</div>'+slotLine(cupData.slots[g*2]||'',g*2)+slotLine(cupData.slots[g*2+1]||'',g*2+1)+'</div>').join('');
- return '<section class="panel"><h3>Opening-Round Bracket Placement</h3><p>Choose a team on each line. Its seed appears in the dropdown beside it. Place teams in the matchups exactly where you want them; the bracket will not reseed automatically.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-entry-bracket">'+games+'</div></section>';
+ return '<section class="panel"><h3>Opening-Round Bracket Placement</h3><p>Each line is one team: seed on the left, team name in the middle, and that team’s game score on the right. Choose teams for each matchup and enter scores when the game is played. The bracket will not reseed automatically.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-entry-bracket">'+games+'</div></section>';
 }
 function cupBracketHTML(){
  const rounds=cupRoundGames(),labels=['Round of 32','Round of 16','Quarterfinals','Semifinals','Championship'];
