@@ -606,7 +606,7 @@ function cupBracketHTML(editable){
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
  const assigned=CUP_TEAMS.filter(t=>cupSeed(t)).length,unique=new Set(CUP_TEAMS.map(cupSeed).filter(Boolean)).size;
- return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Assign all 34 teams a unique seed. Use your wheel for seeds 31–34. Scores automatically determine winners and populate the next round.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="cupExport()">Download Fan Portal Bracket JSON</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">After downloading the JSON, upload it to the Fan Portal repository as <code>tmfl-in-season-cup.json</code> to publish the bracket.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupBracketHTML(true);
+ return '<div class="panel"><h2>TMFL In-Season Cup Bracket Editor</h2><p>Assign all 34 teams a unique seed. Use your wheel for seeds 31–34. Scores automatically determine winners and populate the next round.</p><p><strong>Seeds assigned:</strong> '+assigned+'/34 · <strong>Unique seeds:</strong> '+unique+'/34</p><div class="actions"><button onclick="document.getElementById(\'tmfl-gh-publish\').click()">Open ISC Publisher</button><button onclick="cupResetScores()">Clear All Scores</button></div><p class="muted">Use Publishing Center → League → ISC Bracket &amp; Results to publish the official bracket and scores directly to the Fan Portal.</p></div><section class="panel"><h3>Team Seeding</h3>'+assignments+'</section>'+cupBracketHTML(true);
 }
 function cupResetScores(){if(!confirm('Clear every In-Season Cup score?'))return;cupData.scores={};cupData.published=false;cupSave();render()}
 function cupExport(){
@@ -1168,7 +1168,7 @@ function collect(){
  if(typeof tab!=='undefined'&&tab==='schedule'&&typeof captureSchedule==='function')captureSchedule();
  const conflict=tmflPrimetimeConflict();if(conflict)throw Error(conflict);
  const cms={};for(const key of Object.keys(TMFL_CMS_CONFIG)){const rows=tmflCMSData(key);cms[key]=rows.filter(x=>x).map(x=>({...x,published:true}))}
- const cup=null;
+ const cup={version:2,format:'34-to-32-to-16',assignments:{...cupData.assignments},scores:JSON.parse(JSON.stringify(cupData.scores||{})),published:true,updatedAt:new Date().toISOString()};
  const news=tmflNewsArticles.filter(x=>x).map(x=>({...x,published:true}));
  const results=Object.fromEntries(Object.entries(official||{}).filter(([id,v])=>/^W\d{2}G\d{2}$/.test(id)&&v&&Number.isInteger(Number(v.a))&&Number.isInteger(Number(v.h))));
  const local={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('tmfl-')&&!/prediction|bracket|token|last-published/i.test(key)){try{local[key]=JSON.parse(localStorage.getItem(key))}catch{}}}
@@ -1176,7 +1176,7 @@ function collect(){
 }
 const categories={
  draft:[['draft','Draft Editor'],['expansion-draft','Expansion Draft Editor'],['rookie-announcements','Rookie Announcements']],
- league:[['results','Results'],['tmsn','TMSN'],['schedule','Schedule'],['expansion-league','Expansion League'],['expansion-announcements','Expansion Graphics'],['standings-notes','Standings Tiebreaker Notes'],['standings-legend','Standings Symbol Legend'],['news','News'],['hof','HOF'],['history','History'],['awards','Weekly Awards'],['playoffs','Playoff Management'],['tmsn-entertainment','Shows & Entertainment']],
+ league:[['results','Results'],['isc','ISC Bracket & Results'],['tmsn','TMSN'],['schedule','Schedule'],['expansion-league','Expansion League'],['expansion-announcements','Expansion Graphics'],['standings-notes','Standings Tiebreaker Notes'],['standings-legend','Standings Symbol Legend'],['news','News'],['hof','HOF'],['history','History'],['awards','Weekly Awards'],['playoffs','Playoff Management'],['tmsn-entertainment','Shows & Entertainment']],
  teams:[['rosters','Roster'],['profiles','Team Profiles'],['ir-suspensions','IR / Suspensions']],
 
  fans:[['features','Fan Portal Features'],['polls','Fan Poll Manager'],['notifications','Notifications']]
@@ -1200,8 +1200,9 @@ async function publish(kind){if(busy)return;busy=true;token=input.value.trim()||
    for(const h of d.tmsnHighlights)merged.set(h.fileId||h.id,h);
    return {highlights:[...merged.values()]};
   }],['tmfl-fan-features.json',()=>({...d.fanFeatures,gotwFormURL:d.gotwFormURL})]);
-  for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);
+  for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);if(Object.keys(d.cup.assignments||{}).length===34&&new Set(Object.values(d.cup.assignments).map(Number)).size===34)writes.push(['tmfl-in-season-cup.json',()=>d.cup]);
   break;
+ case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
  case 'expansion-league':writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);break;
  case 'standings-notes':writes.push(cmsFile('standings-notes-editor'));break;
  case 'standings-legend':writes.push(cmsFile('standings-legend-editor'));break;
