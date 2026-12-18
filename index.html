@@ -516,9 +516,11 @@ window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSO
 /* TMFL In-Season Cup: 34-team play-in and seeded knockout bracket. */
 const CUP_STORE='tmfl-cup-bracket-v2';
 const CUP_TEAMS=[...TEAMS,'Argonauts','Huskies'];
-const cupFresh=()=>({version:2,format:'34-to-32-to-16',assignments:{},scores:{},published:false});
+const CUP_DEFAULT_ASSIGNMENTS={"Bills":13,"Dolphins":21,"Patriots":29,"Jets":8,"Ravens":17,"Bengals":26,"Browns":20,"Steelers":33,"Texans":19,"Colts":22,"Jaguars":25,"Titans":27,"Broncos":2,"Chiefs":6,"Chargers":12,"Raiders":14,"Cowboys":9,"Giants":1,"Eagles":16,"Commanders":30,"Bears":11,"Lions":4,"Packers":7,"Vikings":31,"Falcons":24,"Panthers":3,"Saints":10,"Buccaneers":15,"Cardinals":18,"Rams":5,"49ers":28,"Seahawks":23,"Argonauts":34,"Huskies":32};
+const cupFresh=()=>({version:2,format:'34-to-32-to-16',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},published:false});
 let cupData=read(CUP_STORE,cupFresh());
 if(!cupData||cupData.version!==2||!cupData.assignments||!cupData.scores)cupData=cupFresh();
+else if(!Object.keys(cupData.assignments).length)cupData.assignments={...CUP_DEFAULT_ASSIGNMENTS};
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
 const cupEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cupSetSeed(team,value){
