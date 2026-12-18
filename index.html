@@ -566,9 +566,9 @@ function cupSetSlot(index,team){
 }
 function cupRoundGames(){
  const rounds=[];
- let previous=Array.from({length:16},(_,i)=>({id:'R32-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
+ let previous=Array.from({length:16},(_,i)=>({id:'R28-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
  rounds.push(previous);
- for(const [key,count] of [['R16',8],['QF',4],['SF',2],['FINAL',1]]){
+ for(const [key,count] of [['R16',8],['R8',4],['QF',2],['SF',2],['FINAL',1]]){
   const next=Array.from({length:count},(_,i)=>{
    const left=previous[i*2],right=previous[i*2+1];
    return {id:key==='FINAL'?'FINAL':key+'-'+(i+1),a:left?cupWinner(left.id,left.a,left.b):'',b:right?cupWinner(right.id,right.a,right.b):''};
@@ -616,12 +616,12 @@ function cupBracketEntryCard(g,index,label){
  return '<div class="game tmfl-cup-select-game"><strong>'+label+'</strong>'+line(index*2,'a')+line(index*2+1,'b')+'</div>';
 }
 function cupBracketHTML(){
- const rounds=cupRoundGames(),labels=['Round of 28','Round of 16','Quarterfinals','Semifinals','Final'];
- const side=(indices,reverse)=>'<div class="tmfl-cup-half '+(reverse?'right':'left')+'">'+rounds.slice(0,4).map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+indices[r].map(i=>{const g=round[i];return r===0?cupBracketEntryCard(g,i,labels[r]+' · Game '+(i+1)):cupGameCard(g.id,labels[r]+' · Game '+(i+1),g.a,g.b)}).join('')+'</div>').join('')+'</div>';
- const left=side([[0,1,2,3,4,5,6,7],[0,1,2,3],[0,1],[0]],false);
- const right=side([[15,14,13,12,11,10,9,8],[7,6,5,4],[3,2],[1]],true);
- const final=rounds[4][0];
- return '<section class="panel"><h3>Connected Main Bracket — Team Placement</h3><p>Choose teams directly in the Round of 28 bracket. Leave one side of a matchup empty to create a bye; the occupied team advances automatically. You can also leave a QF opponent empty to send the highest remaining seed directly to the Semifinals. Winners otherwise advance through the connected bracket without automatic reseeding.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
+ const rounds=cupRoundGames(),labels=['Round of 28','Round of 16','Round of 8','Quarterfinals','Semifinals','Final'];
+ const side=(indices,reverse)=>'<div class="tmfl-cup-half '+(reverse?'right':'left')+'">'+rounds.slice(0,5).map((round,r)=>'<div class="tmfl-cup-round"><h4>'+labels[r]+'</h4>'+indices[r].map(i=>{const g=round[i];return r===0?cupBracketEntryCard(g,i,labels[r]+' · Game '+(i+1)):cupGameCard(g.id,labels[r]+' · Game '+(i+1),g.a,g.b)}).join('')+'</div>').join('')+'</div>';
+ const left=side([[0,1,2,3,4,5,6,7],[0,1,2,3],[0,1],[0],[0]],false);
+ const right=side([[15,14,13,12,11,10,9,8],[7,6,5,4],[3,2],[1],[1]],true);
+ const final=rounds[5][0];
+ return '<section class="panel"><h3>Connected Main Bracket — Team Placement</h3><p>Choose teams directly in the Round of 28 bracket. The bracket now includes a separate Round of 8 before the Quarterfinals. Place the highest remaining seed from each half into the Semifinals directly, bypassing the Quarterfinals; use the empty matchup slots to represent those byes. Winners otherwise advance through the connected bracket without automatic reseeding.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-scroll"><div class="tmfl-cup-mirror">'+left+'<div class="tmfl-cup-center"><h4>Championship</h4>'+cupGameCard('FINAL','Cup Final',final.a,final.b)+'</div>'+right+'</div></div></section>';
 }
 function cupEditorView(){
  const assignments=CUP_TEAMS.map(team=>'<div class="mini-row"><strong>'+cupEsc(team)+'</strong><label>Seed <select aria-label="'+cupEsc(team)+' seed" onchange="cupSetSeed(\''+cupEsc(team)+'\',this.value)"><option value="">Unassigned</option>'+Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'" '+(cupSeed(team)===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div>').join('');
