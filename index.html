@@ -564,6 +564,10 @@ function cupSetSlot(index,team){
  cupData.scores=Object.fromEntries(Object.entries(cupData.scores||{}).filter(([id])=>['PI-1','PI-2','LC-1','LC-2'].includes(id)));
  cupData.published=false;cupSave();render();
 }
+function cupSetSlotBySeed(index,value){
+ const seed=value==='__BYE__'?'__BYE__':(value===''?'':cupTeamAtSeed(Number(value)));
+ cupSetSlot(index,seed);
+}
 function cupRoundGames(){
  const rounds=[];
  let previous=Array.from({length:16},(_,i)=>({id:'R28-'+(i+1),a:cupData.slots[i*2]||'',b:cupData.slots[i*2+1]||''}));
@@ -603,15 +607,15 @@ function cupSlotsHTML(){
  return '<section class="panel"><h3>Opening-Round Bracket Placement</h3><p>Each line is one team: seed on the left, team name in the middle, and that team’s game score on the right. Choose teams for each matchup and enter scores when played. Leave an opponent blank to create a bye and advance the other team automatically. The bracket will not reseed automatically.</p><p><strong>Filled team lines:</strong> '+cupData.slots.filter(Boolean).length+'/32</p><div class="tmfl-cup-entry-bracket">'+games+'</div></section>';
 }
 function cupBracketEntryCard(g,index,label){
- const teams=CUP_TEAMS.slice().sort((a,b)=>cupSeed(a)-cupSeed(b));
- const options=['<option value="">Select team…</option>','<option value="__BYE__">BYE</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
+ const options=['<option value="">Select seed…</option>','<option value="__BYE__">BYE</option>',...Array.from({length:34},(_,i)=>'<option value="'+(i+1)+'">Seed '+(i+1)+' · '+cupEsc(cupTeamAtSeed(i+1)||'Unassigned')+'</option>')].join('');
  const score=cupData.scores[g.id]||{};
  const line=(slot,side)=>{
-  const team=cupData.slots[slot]||'',seed=team?cupSeed(team):'';
-  const seedCell='<span class="tmfl-cup-seed-cell">'+(seed||'—')+'</span>';
-  const select='<select aria-label="'+label+' team '+side+'" onchange="cupSetSlot('+slot+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select>';
+  const team=cupData.slots[slot]||'',seed=team&&team!=='__BYE__'?cupSeed(team):'';
+  const selected=team==='__BYE__'?'__BYE__':(seed||'');
+  const select='<select aria-label="'+label+' '+side+' seed" onchange="cupSetSlotBySeed('+slot+',this.value)">'+options.replace('value="'+selected+'"','value="'+selected+'" selected')+'</select>';
+  const teamName='<strong>'+cupEsc(team==='__BYE__'?'BYE':(team||'TBD'))+'</strong>';
   const points='<input aria-label="'+label+' '+side+' score" type="number" min="0" max="999" placeholder="Score" value="'+(score[side]??'')+'" onchange="cupSetScore(\''+g.id+'\',\''+side+'\',this.value)">';
-  return '<div class="tmfl-cup-bracket-line">'+seedCell+select+points+'</div>';
+  return '<div class="tmfl-cup-bracket-line">'+select+teamName+points+'</div>';
  };
  return '<div class="game tmfl-cup-select-game"><strong>'+label+'</strong>'+line(index*2,'a')+line(index*2+1,'b')+'</div>';
 }
