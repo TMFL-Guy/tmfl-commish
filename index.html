@@ -587,11 +587,13 @@ function cupQualifyingHTML(){
  return '<section class="panel"><h3>Qualification Stage</h3><p>Seeds 1–28 qualify automatically. Play-In winners also qualify; each Play-In loser gets one last chance against seed 29 or 30.</p><div class="grid">'+pi1+pi2+lc1+lc2+'</div><p class="muted">The four winners/qualifiers from these games complete the 32-team field.</p></section>';
 }
 function cupSlotsHTML(){
- const teams=cupQualifiers(),valid=teams.length===32&&new Set(teams).size===32;
- if(!valid)return '<section class="panel"><h3>Main Bracket Slotting</h3><p>Finish the four qualification games first. The 32-team field will appear here when all four spots are decided.</p></section>';
- const options=['<option value="">Choose team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
- const slots=cupData.slots.map((team,i)=>'<label class="mini-row"><strong>Bracket slot '+(i+1)+'</strong><select aria-label="Bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('value="'+cupEsc(team)+'"','value="'+cupEsc(team)+'" selected')+'</select></label>').join('');
- return '<section class="panel"><h3>Manual Bracket Placement</h3><p>Place all 32 qualified teams into the opening-round slots in the order you want. Scores advance winners through these fixed connections; they do not reseed teams.</p><p><strong>Filled slots:</strong> '+cupData.slots.filter(Boolean).length+'/32</p>'+slots+'</section>';
+ const teams=CUP_TEAMS.slice().sort((a,b)=>cupSeed(a)-cupSeed(b));
+ const options=['<option value="">Choose team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+' · Seed '+cupSeed(t)+'</option>')].join('');
+ const slots=cupData.slots.map((team,i)=>{
+  const selected=team?'<option value="'+cupEsc(team)+'" selected>'+cupEsc(team)+' · Seed '+cupSeed(team)+'</option>':'';
+  return '<label class="mini-row"><strong>Bracket slot '+(i+1)+'</strong><select aria-label="Bracket slot '+(i+1)+'" onchange="cupSetSlot('+i+',this.value)">'+options.replace('<option value="">Choose team…</option>','<option value="">Choose team…</option>'+selected)+'</select></label>';
+ }).join('');
+ return '<section class="panel"><h3>Manual Bracket Placement</h3><p>Add teams directly to the 32 opening-round positions. All 34 seeded teams are available; use each team once and leave two teams out. These placements are commissioner-controlled and will not be automatically reseeded.</p><p><strong>Filled slots:</strong> '+cupData.slots.filter(Boolean).length+'/32</p>'+slots+'</section>';
 }
 function cupBracketHTML(){
  const rounds=cupRoundGames(),labels=['Round of 32','Round of 16','Quarterfinals','Semifinals','Championship'];
@@ -1091,6 +1093,27 @@ if(mainNav)mainNav.addEventListener('click',function(event){
  if(!button||!mainNav.contains(button))return;
  event.preventDefault();
  window.tmflNavigateEditor(button.dataset.tab);
+});
+/* Close commissioner navigation menus after an outside click or navigation. */
+document.addEventListener('click',function(event){
+ if(!mainNav)return;
+ const group=event.target.closest('#tmfl-editor-nav details.nav-group');
+ const summary=event.target.closest('#tmfl-editor-nav details.nav-group > summary');
+ const navButton=event.target.closest('#tmfl-editor-nav button[data-tab]');
+ if(!mainNav.contains(event.target)||navButton){
+  mainNav.querySelectorAll('details.nav-group[open]').forEach(d=>d.open=false);
+  return;
+ }
+ if(summary){
+  mainNav.querySelectorAll('details.nav-group[open]').forEach(d=>{if(d!==group)d.open=false});
+  return;
+ }
+ if(!group||!event.target.closest('#tmfl-editor-nav .nav-menu')){
+  mainNav.querySelectorAll('details.nav-group[open]').forEach(d=>d.open=false);
+ }
+});
+document.addEventListener('keydown',function(event){
+ if(event.key==='Escape'&&mainNav)mainNav.querySelectorAll('details.nav-group[open]').forEach(d=>d.open=false);
 });
 // Bind the page selector from the main application script, so screen navigation
 // does not depend on the auxiliary dropdown script successfully initializing.
