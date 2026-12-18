@@ -564,7 +564,8 @@ function cupSetSlot(index,team){
  const duplicate=cupData.slots.some((t,i)=>i!==index&&t===team);
  if(duplicate){alert('Each qualified team can only occupy one bracket slot.');render();return}
  cupData.slots[index]=team;
- cupData.scores={};cupData.published=false;cupSave();render();
+ cupData.scores=Object.fromEntries(Object.entries(cupData.scores||{}).filter(([id])=>['PI-1','PI-2','LC-1','LC-2'].includes(id)));
+ cupData.published=false;cupSave();render();
 }
 function cupRoundGames(){
  const rounds=[];
@@ -1202,7 +1203,7 @@ async function publish(kind){if(busy)return;busy=true;token=input.value.trim()||
    for(const h of d.tmsnHighlights)merged.set(h.fileId||h.id,h);
    return {highlights:[...merged.values()]};
   }],['tmfl-fan-features.json',()=>({...d.fanFeatures,gotwFormURL:d.gotwFormURL})]);
-  for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);if(Object.keys(d.cup.assignments||{}).length===34&&new Set(Object.values(d.cup.assignments).map(Number)).size===34)writes.push(['tmfl-in-season-cup.json',()=>d.cup]);
+  for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);if(Object.keys(d.cup.assignments||{}).length===34&&new Set(Object.values(d.cup.assignments).map(Number)).size===34&&Array.isArray(d.cup.slots)&&d.cup.slots.length===32&&d.cup.slots.every(Boolean)&&new Set(d.cup.slots).size===32)writes.push(['tmfl-in-season-cup.json',()=>d.cup]);
   break;
  case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');if(!Array.isArray(d.cup.slots)||d.cup.slots.length!==32||d.cup.slots.some(x=>!x)||new Set(d.cup.slots).size!==32)throw Error('Complete all 32 manual bracket slots before publishing.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
  case 'expansion-league':writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);break;
