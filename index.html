@@ -546,7 +546,7 @@ function cupSeed(team){return Number(cupData.assignments[team])||null}
 function cupTeamAtSeed(seed){return CUP_TEAMS.find(t=>cupSeed(t)===seed)||''}
 function cupWinner(id,a,b){
  const s=cupData.scores[id]||{};
- if(!a&&!b)return '';if(a&&!b)return a;if(b&&!a)return b;if(typeof s.a!=='number'||typeof s.b!=='number'||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
+ if(!a&&!b)return '';if(a==='__BYE__')return b==='__BYE__'?'':b;if(b==='__BYE__')return a;if(a&&!b)return a;if(b&&!a)return b;if(typeof s.a!=='number'||typeof s.b!=='number'||!Number.isFinite(s.a)||!Number.isFinite(s.b)||s.a===s.b)return '';
  return s.a>s.b?a:b;
 }
 function cupPlayInWinner(id){const pair=id==='PI-1'?[cupTeamAtSeed(31),cupTeamAtSeed(34)]:[cupTeamAtSeed(32),cupTeamAtSeed(33)];return cupWinner(id,pair[0],pair[1])}
@@ -558,7 +558,7 @@ function cupQualifiers(){
  return [...Array.from({length:28},(_,i)=>cupTeamAtSeed(i+1)).filter(Boolean),a,b,l1,l2].filter(Boolean);
 }
 function cupSetSlot(index,team){
- const duplicate=cupData.slots.some((t,i)=>i!==index&&t===team);
+ const duplicate=team&&team!=='__BYE__'&&cupData.slots.some((t,i)=>i!==index&&t===team);
  if(duplicate){alert('Each qualified team can only occupy one bracket slot.');render();return}
  cupData.slots[index]=team;
  cupData.scores=Object.fromEntries(Object.entries(cupData.scores||{}).filter(([id])=>['PI-1','PI-2','LC-1','LC-2'].includes(id)));
@@ -592,7 +592,7 @@ function cupQualifyingHTML(){
 }
 function cupSlotsHTML(){
  const teams=CUP_TEAMS.slice().sort((a,b)=>cupSeed(a)-cupSeed(b));
- const options=['<option value="">Select team…</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
+ const options=['<option value="">Select team…</option>','<option value="__BYE__">BYE</option>',...teams.map(t=>'<option value="'+cupEsc(t)+'">'+cupEsc(t)+'</option>')].join('');
  const slotLine=(team,i)=>{
   const seed=team?cupSeed(team):'';
   const gameId='R32-'+(Math.floor(i/2)+1),side=i%2===0?'a':'b',score=cupData.scores[gameId]||{};
@@ -1243,7 +1243,7 @@ async function publish(kind){if(busy)return;busy=true;token=input.value.trim()||
   }],['tmfl-fan-features.json',()=>({...d.fanFeatures,gotwFormURL:d.gotwFormURL})]);
   for(const key of Object.keys(TMFL_CMS_CONFIG))writes.push(cmsFile(key));if(Object.values(d.expansionLeague).some(rows=>rows.length))writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);if(Object.keys(d.cup.assignments||{}).length===34&&new Set(Object.values(d.cup.assignments).map(Number)).size===34&&Array.isArray(d.cup.slots)&&d.cup.slots.length===32&&new Set(d.cup.slots.filter(Boolean)).size===d.cup.slots.filter(Boolean).length)writes.push(['tmfl-in-season-cup.json',()=>d.cup]);
   break;
- case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');if(!Array.isArray(d.cup.slots)||d.cup.slots.length!==32||new Set(d.cup.slots.filter(Boolean)).size!==d.cup.slots.filter(Boolean).length)throw Error('Check the bracket slots: each selected team can appear only once. Empty slots are allowed for byes.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
+ case 'isc':if(Object.keys(d.cup.assignments||{}).length!==34||new Set(Object.values(d.cup.assignments).map(Number)).size!==34||Object.values(d.cup.assignments).some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>34))throw Error('Assign all 34 teams a unique seed from 1 to 34 before publishing the ISC bracket.');if(!Array.isArray(d.cup.slots)||d.cup.slots.length!==32||new Set(d.cup.slots.filter(x=>x&&x!=='__BYE__')).size!==d.cup.slots.filter(x=>x&&x!=='__BYE__').length)throw Error('Check the bracket slots: each selected team can appear only once. Empty slots are allowed for byes.');writes.push(['tmfl-in-season-cup.json',()=>d.cup]);break;
  case 'expansion-league':writes.push(['tmfl-expansion-league.json',()=>d.expansionLeague]);break;
  case 'standings-notes':writes.push(cmsFile('standings-notes-editor'));break;
  case 'standings-legend':writes.push(cmsFile('standings-legend-editor'));break;
