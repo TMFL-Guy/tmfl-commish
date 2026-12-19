@@ -640,7 +640,7 @@ function cupBracketEntryCard(g,index,label){
 }
 function cupSetBracketWidth(value){const width=Math.max(65,Math.min(140,Number(value)||100));document.querySelectorAll('.tmfl-cup-zoom').forEach(el=>el.style.zoom=String(width/100));const label=document.getElementById('cup-width-value');if(label)label.textContent=width+'%';}
 function cupBracketHTML(){
- const gameList=(round,count,prefix,title)=>'<div class="tmfl-cup-round" style="min-height:0;justify-content:space-around;gap:14px"><h4>'+title+'</h4>'+Array.from({length:count},(_,i)=>cupManualGameCard(round,i,prefix+'-'+(i+1),title+' · Game '+(i+1))).join('')+'</div>';
+ const gameList=(round,count,prefix,title)=>'<div class="tmfl-cup-round" style="min-height:0;justify-content:space-around;gap:14px"><h4>'+title+'</h4>'+((round==='R28'?[0,1,2,3,5,6,7,8,9,10,11,13,14,15]:Array.from({length:count},(_,i)=>i)).map((slot,i)=>cupManualGameCard(round,slot,prefix+'-'+(slot+1),title+' · Game '+(i+1))).join(''))+'</div>';
  const playin='<div class="tmfl-cup-round" style="min-height:0;display:flex;flex-direction:column;gap:14px"><h4>Play-In</h4>'+cupManualGameCard('PI1',0,'PI-1','Game 1 · 29 vs. 34')+cupManualGameCard('PI2',0,'PI-2','Game 2 · 30 vs. 33')+'</div>';
  const last='<div class="tmfl-cup-round" style="min-height:0;display:flex;flex-direction:column;gap:14px"><h4>Last Chance</h4>'+cupManualGameCard('LC1',0,'LC-1','Game 1 · Seed 29')+cupManualGameCard('LC2',0,'LC-2','Game 2 · Seed 30')+'</div>';
  const rounds=gameList('R28',16,'R28','Round of 28')+gameList('R16',8,'R16','Round of 16')+gameList('R8',4,'R8','Round of 8')+gameList('QF',2,'QF','Quarterfinals')+gameList('SF',2,'SF','Semifinals')+gameList('FINAL',1,'FINAL','Championship');
