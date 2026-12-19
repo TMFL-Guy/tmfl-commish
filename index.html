@@ -565,7 +565,7 @@ function cupQualifiers(){
 function cupSetSlot(index,team){
  const duplicate=team&&team!=='__BYE__'&&cupData.slots.some((t,i)=>i!==index&&t===team);
  if(duplicate){alert('Each qualified team can only occupy one bracket slot.');render();return}
- cupData.slots[index]=team;
+ cupData.slots[index]=team;cupData.slotSeeds[index]='';
  cupData.published=false;cupSave();render();
 }
 function cupSetSlotBySeed(index,value){
@@ -597,7 +597,7 @@ function cupSetRoundSlot(round,index,team){
   const duplicate=slots.some((t,i)=>i!==index&&t===team);
   if(duplicate){alert('That team is already placed in another bracket slot.');render();return;}
  }
- slots[index]=team;cupData.roundSlots[round]=slots;cupData.published=false;cupSave();render();
+ slots[index]=team;cupData.roundSlots[round]=slots;cupData.roundSlotSeeds[round]=cupData.roundSlotSeeds[round]||[];cupData.roundSlotSeeds[round][index]='';cupData.published=false;cupSave();render();
 }
 function cupGameCard(id,label,a,b){
  const s=cupData.scores[id]||{};
