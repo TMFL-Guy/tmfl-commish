@@ -513,21 +513,21 @@ window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSO
 const CUP_STORE='tmfl-cup-bracket-v2';
 const CUP_TEAMS=[...TEAMS,'Argonauts','Huskies'];
 const CUP_DEFAULT_ASSIGNMENTS={"Bills":13,"Dolphins":21,"Patriots":29,"Jets":8,"Ravens":17,"Bengals":26,"Browns":20,"Steelers":33,"Texans":19,"Colts":22,"Jaguars":25,"Titans":27,"Broncos":2,"Chiefs":6,"Chargers":12,"Raiders":14,"Cowboys":9,"Giants":1,"Eagles":16,"Commanders":30,"Bears":11,"Lions":4,"Packers":7,"Vikings":31,"Falcons":24,"Panthers":3,"Saints":10,"Buccaneers":15,"Cardinals":18,"Rams":5,"49ers":28,"Seahawks":23,"Argonauts":34,"Huskies":32};
-const cupFresh=()=>({version:5,format:'manual-whiteboard-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),roundSlots:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},slotSeeds:Array(32).fill(''),roundSlotSeeds:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},published:false});
+const cupFresh=()=>({version:6,format:'manual-whiteboard-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),roundSlots:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},slotSeeds:Array(32).fill(''),roundSlotSeeds:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},published:false});
 let cupData=read(CUP_STORE,cupFresh());
 if(!cupData||!cupData.assignments)cupData=cupFresh();
 if((cupData.version||0)<4){
  const old=cupData;
  cupData={...cupFresh(),assignments:{...CUP_DEFAULT_ASSIGNMENTS,...(old.assignments||{})},scores:old.scores||{},slots:Array.isArray(old.slots)&&old.slots.length===32?old.slots:Array(32).fill('')};
 }
-if(cupData.version===4){
+if((cupData.version||0)<6){
  cupData.roundSlots=cupData.roundSlots||cupFresh().roundSlots;
  cupData.roundSlots.LC1=['Patriots','Huskies'];
  cupData.roundSlots.LC2=['Commanders','Vikings'];
  cupData.roundSlotSeeds=cupData.roundSlotSeeds||cupFresh().roundSlotSeeds;
  cupData.roundSlotSeeds.LC1=[29,34];
  cupData.roundSlotSeeds.LC2=[30,33];
- cupData.version=5;
+ cupData.version=6;
 }
 if(!Array.isArray(cupData.slots)||cupData.slots.length!==32)cupData.slots=Array(32).fill('');
 if(!cupData.roundSlots)cupData.roundSlots=cupFresh().roundSlots;
