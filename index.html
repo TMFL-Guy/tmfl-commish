@@ -609,8 +609,8 @@ function cupQualifyingHTML(){
  const pi1=cupGameCard('PI-1','Play-In · 31 vs. 34',cupTeamAtSeed(31),cupTeamAtSeed(34));
  const pi2=cupGameCard('PI-2','Play-In · 32 vs. 33',cupTeamAtSeed(32),cupTeamAtSeed(33));
  const loser1=cupLoser('PI-1',cupTeamAtSeed(31),cupTeamAtSeed(34)),loser2=cupLoser('PI-2',cupTeamAtSeed(32),cupTeamAtSeed(33));
- const lc1=cupGameCard('LC-1','Last Chance · 29 vs. Play-In 1 loser',cupTeamAtSeed(29),loser1);
- const lc2=cupGameCard('LC-2','Last Chance · 30 vs. Play-In 2 loser',cupTeamAtSeed(30),loser2);
+ const lc1=cupGameCard('LC-1','Game 1 · 29 vs. 34',cupTeamAtSeed(29),loser1);
+ const lc2=cupGameCard('LC-2','Game 2 · 30 vs. 33',cupTeamAtSeed(30),loser2);
  return '<section class="panel"><h3>Qualification Stage</h3><p>Seeds 1–28 qualify automatically. Play-In winners also qualify; each Play-In loser gets one last chance against seed 29 or 30.</p><div class="grid">'+pi1+pi2+lc1+lc2+'</div><p class="muted">The four winners/qualifiers from these games complete the 32-team field.</p></section>';
 }
 function cupSlotsHTML(){
