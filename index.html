@@ -522,6 +522,7 @@ if(cupData.version!==4){
 }
 if(!Array.isArray(cupData.slots)||cupData.slots.length!==32)cupData.slots=Array(32).fill('');
 if(!cupData.roundSlots)cupData.roundSlots=cupFresh().roundSlots;
+if(!Array.isArray(cupData.roundSlots.R16)||!cupData.roundSlots.R16.some(Boolean)){cupData.roundSlots.R16=['Giants','__BYE__','Broncos','__BYE__','Panthers','__BYE__','Lions','__BYE__',...Array(8).fill('')];}
 if(!Array.isArray(cupData.slotSeeds)||cupData.slotSeeds.length!==32)cupData.slotSeeds=Array(32).fill('');
 if(!cupData.roundSlotSeeds)cupData.roundSlotSeeds=cupFresh().roundSlotSeeds;
 for(const [k,n] of Object.entries({R16:16,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlots[k])||cupData.roundSlots[k].length!==n)cupData.roundSlots[k]=Array(n).fill('');
