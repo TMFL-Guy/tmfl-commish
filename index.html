@@ -1229,7 +1229,7 @@ function collect(){
  if(typeof tab!=='undefined'&&tab==='schedule'&&typeof captureSchedule==='function')captureSchedule();
  const conflict=tmflPrimetimeConflict();if(conflict)throw Error(conflict);
  const cms={};for(const key of Object.keys(TMFL_CMS_CONFIG)){const rows=tmflCMSData(key);cms[key]=rows.filter(x=>x).map(x=>({...x,published:true}))}
- const cup={version:5,format:'34-qualifiers-32-bracket',assignments:{...cupData.assignments},scores:JSON.parse(JSON.stringify(cupData.scores||{})),slots:[...cupData.slots],roundSlots:JSON.parse(JSON.stringify(cupData.roundSlots||{})),slotSeeds:[...(cupData.slotSeeds||[])],roundSlotSeeds:JSON.parse(JSON.stringify(cupData.roundSlotSeeds||{})),published:true,updatedAt:new Date().toISOString()};
+ const cup={version:8,format:'34-qualifiers-32-bracket',assignments:{...cupData.assignments},scores:JSON.parse(JSON.stringify(cupData.scores||{})),slots:[...cupData.slots],roundSlots:JSON.parse(JSON.stringify(cupData.roundSlots||{})),slotSeeds:[...(cupData.slotSeeds||[])],roundSlotSeeds:JSON.parse(JSON.stringify(cupData.roundSlotSeeds||{})),published:true,updatedAt:new Date().toISOString()};
  const news=tmflNewsArticles.filter(x=>x).map(x=>({...x,published:true}));
  const results=Object.fromEntries(Object.entries(official||{}).filter(([id,v])=>/^W\d{2}G\d{2}$/.test(id)&&v&&Number.isInteger(Number(v.a))&&Number.isInteger(Number(v.h))));
  const local={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('tmfl-')&&!/prediction|bracket|token|last-published/i.test(key)){try{local[key]=JSON.parse(localStorage.getItem(key))}catch{}}}
