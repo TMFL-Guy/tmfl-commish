@@ -541,7 +541,7 @@ if(!Array.isArray(cupData.roundSlots.R16)||!cupData.roundSlots.R16.some(Boolean)
 if(!Array.isArray(cupData.slotSeeds)||cupData.slotSeeds.length!==32)cupData.slotSeeds=Array(32).fill('');
 if(!cupData.roundSlotSeeds)cupData.roundSlotSeeds=cupFresh().roundSlotSeeds;
 for(const [k,n] of Object.entries({R16:16,LCR:4,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlots[k])||cupData.roundSlots[k].length!==n)cupData.roundSlots[k]=Array(n).fill('');
-for(const [k,n] of Object.entries({R16:16,LCR:4,R8:8,QF:4,SF:2,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlotSeeds[k])||cupData.roundSlotSeeds[k].length!==n)cupData.roundSlotSeeds[k]=Array(n).fill('');
+for(const [k,n] of Object.entries({R16:16,LCR:4,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlotSeeds[k])||cupData.roundSlotSeeds[k].length!==n)cupData.roundSlotSeeds[k]=Array(n).fill('');
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
 const cupEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cupSetSeed(team,value){
