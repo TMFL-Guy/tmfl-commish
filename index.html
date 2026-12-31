@@ -513,7 +513,7 @@ window.tmflCMSExportAll=()=>download('tmfl-commissioner-content-backup.json',JSO
 const CUP_STORE='tmfl-cup-bracket-v2';
 const CUP_TEAMS=[...TEAMS,'Argonauts','Huskies'];
 const CUP_DEFAULT_ASSIGNMENTS={"Bills":13,"Dolphins":21,"Patriots":29,"Jets":8,"Ravens":17,"Bengals":26,"Browns":20,"Steelers":33,"Texans":19,"Colts":22,"Jaguars":25,"Titans":27,"Broncos":2,"Chiefs":6,"Chargers":12,"Raiders":14,"Cowboys":9,"Giants":1,"Eagles":16,"Commanders":30,"Bears":11,"Lions":4,"Packers":7,"Vikings":31,"Falcons":24,"Panthers":3,"Saints":10,"Buccaneers":15,"Cardinals":18,"Rams":5,"49ers":28,"Seahawks":23,"Argonauts":34,"Huskies":32};
-const cupFresh=()=>({version:7,format:'manual-whiteboard-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),roundSlots:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},slotSeeds:Array(32).fill(''),roundSlotSeeds:{R16:Array(16).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},published:false});
+const cupFresh=()=>({version:8,format:'manual-whiteboard-bracket',assignments:{...CUP_DEFAULT_ASSIGNMENTS},scores:{},slots:Array(32).fill(''),roundSlots:{R16:Array(16).fill(''),LCR:Array(4).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},slotSeeds:Array(32).fill(''),roundSlotSeeds:{R16:Array(16).fill(''),LCR:Array(4).fill(''),R8:Array(8).fill(''),QF:Array(4).fill(''),SF:Array(4).fill(''),FINAL:Array(2).fill(''),PI1:Array(2).fill(''),PI2:Array(2).fill(''),LC1:Array(2).fill(''),LC2:Array(2).fill('')},published:false});
 let cupData=read(CUP_STORE,cupFresh());
 if(!cupData||!cupData.assignments)cupData=cupFresh();
 if((cupData.version||0)<4){
@@ -534,13 +534,14 @@ if((cupData.version||0)<7){
  cupData.roundSlotSeeds.R16=[3,18,4,17,5,16,6,15,7,14,8,13,9,12,10,11];
  cupData.version=7;
 }
+if((cupData.version||0)<8){cupData.roundSlots=cupData.roundSlots||cupFresh().roundSlots;cupData.roundSlotSeeds=cupData.roundSlotSeeds||cupFresh().roundSlotSeeds;cupData.roundSlots.LCR=Array(4).fill('');cupData.roundSlotSeeds.LCR=Array(4).fill('');cupData.version=8;}
 if(!Array.isArray(cupData.slots)||cupData.slots.length!==32)cupData.slots=Array(32).fill('');
 if(!cupData.roundSlots)cupData.roundSlots=cupFresh().roundSlots;
 if(!Array.isArray(cupData.roundSlots.R16)||!cupData.roundSlots.R16.some(Boolean)){cupData.roundSlots.R16=['Panthers','Commanders','Lions','49ers','Rams','Bengals','Chiefs','Falcons','Jets','Colts','Saints','Dolphins','Chargers','Cardinals','Raiders','Ravens'];cupData.roundSlotSeeds.R16=[3,18,4,17,5,16,6,15,7,14,8,13,9,12,10,11];}
 if(!Array.isArray(cupData.slotSeeds)||cupData.slotSeeds.length!==32)cupData.slotSeeds=Array(32).fill('');
 if(!cupData.roundSlotSeeds)cupData.roundSlotSeeds=cupFresh().roundSlotSeeds;
-for(const [k,n] of Object.entries({R16:16,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlots[k])||cupData.roundSlots[k].length!==n)cupData.roundSlots[k]=Array(n).fill('');
-for(const [k,n] of Object.entries({R16:16,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlotSeeds[k])||cupData.roundSlotSeeds[k].length!==n)cupData.roundSlotSeeds[k]=Array(n).fill('');
+for(const [k,n] of Object.entries({R16:16,LCR:4,R8:8,QF:4,SF:4,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlots[k])||cupData.roundSlots[k].length!==n)cupData.roundSlots[k]=Array(n).fill('');
+for(const [k,n] of Object.entries({R16:16,LCR:4,R8:8,QF:4,SF:2,FINAL:2,PI1:2,PI2:2,LC1:2,LC2:2}))if(!Array.isArray(cupData.roundSlotSeeds[k])||cupData.roundSlotSeeds[k].length!==n)cupData.roundSlotSeeds[k]=Array(n).fill('');
 const cupSave=()=>localStorage.setItem(CUP_STORE,JSON.stringify(cupData));
 const cupEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cupSetSeed(team,value){
@@ -658,7 +659,7 @@ function cupBracketHTML(){
  const gameList=(round,count,prefix,title)=>'<div class="tmfl-cup-round" style="min-height:0;justify-content:space-around;gap:14px"><h4>'+title+'</h4>'+((round==='R28'?[0,1,2,3,5,6,7,8,9,10,11,13,14,15]:Array.from({length:count},(_,i)=>i)).map((slot,i)=>cupManualGameCard(round,slot,prefix+'-'+(slot+1),title+' · Game '+(i+1))).join(''))+'</div>';
  const playin='<div class="tmfl-cup-round" style="min-height:0;display:flex;flex-direction:column;gap:14px"><h4>Play-In</h4>'+cupManualGameCard('PI1',0,'PI-1','Game 1 · 29 vs. 34')+cupManualGameCard('PI2',0,'PI-2','Game 2 · 30 vs. 33')+'</div>';
  const last='<div class="tmfl-cup-round" style="min-height:0;display:flex;flex-direction:column;gap:14px"><h4>Last Chance</h4>'+cupManualGameCard('LC1',0,'LC-1','Game 1 · 29 vs. 34')+cupManualGameCard('LC2',0,'LC-2','Game 2 · 30 vs. 33')+'</div>';
- const rounds=gameList('R28',16,'R28','Round of 28')+gameList('R16',8,'R16','Round of 16')+gameList('R8',4,'R8','Round of 8')+gameList('QF',2,'QF','Quarterfinals')+gameList('SF',2,'SF','Semifinals')+gameList('FINAL',1,'FINAL','Championship');
+ const rounds=gameList('R28',16,'R28','Round of 28')+gameList('R16',8,'R16','Round of 16')+gameList('LCR',2,'LCR','Last Chance Round')+gameList('R8',4,'R8','Round of 8')+gameList('QF',2,'QF','Quarterfinals')+gameList('SF',2,'SF','Semifinals')+gameList('FINAL',1,'FINAL','Championship');
  return '<section class="panel"><h3>TMFL In-Season Cup — Complete Manual Bracket</h3><p>All games are together in round order from left to right. The two Play-In games are side by side, followed by the two Last-Chance games and each tournament round. Choose every team manually; entering a score never moves a team. To advance a winner, select that team in the next-round matchup.</p><label class="tmfl-cup-width-control">Bracket width: <strong id="cup-width-value">100%</strong><input type="range" min="65" max="140" value="100" step="5" aria-label="Bracket width" oninput="cupSetBracketWidth(this.value)"></label><div class="tmfl-cup-scroll" style="overflow-x:auto"><div class="tmfl-cup-zoom" style="zoom:1"><div style="display:grid;grid-template-columns:repeat(7,minmax(230px,1fr));gap:22px;align-items:stretch;min-width:2050px"><div style="display:flex;flex-direction:column;gap:24px"><h4 style="text-align:center">Qualification</h4>'+playin+last+'</div>'+rounds+'</div></div></div></section>';
 }
 function cupEditorView(){
